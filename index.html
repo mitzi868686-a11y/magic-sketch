@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Magic Sketch</title>
-<meta name="claude:search" content="Magic Sketch, a children's touch drawing game for iPad. Pick a cat, dog, Pip the mouse, Poppy the mouse, car, sports car, dump truck, airplane or helicopter; a dotted line shows where the next line goes and each swipe near it draws it in the chosen crayon color. The finished picture colors itself in, wiggles and makes its sound. Bright yellow picture menu; white paper in a blue frame with eight crayons down the right side.">
+<meta name="claude:search" content="Magic Sketch, a children's touch drawing game for iPad. Pick a cat, dog, Pip the mouse, Poppy the mouse, Bubbles the baby shark, car, sports car, dump truck, airplane or helicopter; a dotted line shows where the next line goes and each swipe near it draws it in the chosen crayon color. The finished picture colors itself in, wiggles and makes its sound. Bright yellow picture menu; white paper in a blue frame with eight crayons down the right side.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Magic Sketch">
@@ -21,8 +21,9 @@ button:focus-visible{outline:6px solid var(--ink);outline-offset:3px}
 
 #menu{position:absolute;inset:0;display:flex;flex-direction:column;padding:2.5vmin 3vmin 6vmin;gap:2vmin}
 h1{margin:0;text-align:center;font-size:clamp(32px,6.5vmin,52px);line-height:1.05;font-weight:800}
-#tiles{flex:1;min-height:0;display:grid;gap:2.4vmin;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
-@media(orientation:portrait){#tiles{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr))}}
+#tiles{flex:1;min-height:0;display:grid;gap:2.4vmin;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}
+.tile:last-child{grid-column:span 2}
+@media(orientation:portrait){#tiles{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}}
 .tile{border-radius:4vmin;overflow:hidden;box-shadow:0 1vmin 0 rgba(43,36,64,.22);transition:transform .12s}
 .tile:active{transform:translateY(.7vmin) scale(.98)}
 .tile svg{width:100%;height:100%;display:block;padding:5%}
@@ -208,6 +209,31 @@ const DRAWINGS = [
     ['#e0708a', 'M432 292L488 292L460 320Z'], ['#fff', 'M432 330L488 330L488 366L432 366Z'],
     ['#ff7a4d', [0, 1, 2, 3, 4, 5].map(i => O(+(738 + 46 * Math.cos(i * Math.PI / 3)).toFixed(1), +(246 + 46 * Math.sin(i * Math.PI / 3)).toFixed(1), 25)).join('')],
     ['#ffd23f', O(738, 246, 26)],
+  ] },
+
+{ name: 'baby shark named Bubbles', tile: '#a5e8f7', sky: '#8edcf0', ground: ['#f2d9a0', 645], sound: 'splash', move: 'swim',
+  lines: [
+    'M150 400C190 290 330 225 500 235C640 245 740 310 800 375',
+    'M150 400C170 500 330 560 490 545C630 530 730 470 800 405',
+    'M800 375C830 340 860 290 905 262C915 320 895 360 868 390C895 425 910 470 895 520C850 495 825 450 800 405',
+    'M440 236C460 170 510 130 565 118C555 165 570 215 605 254',
+    O(285, 350, 21, 27),
+    'M182 430C230 468 290 472 340 432M216 452L234 484L254 463M272 463L294 484L308 453',
+    'M392 345C376 372 376 404 392 430M432 338C414 370 414 408 432 438',
+    'M462 440C458 510 492 572 556 602C578 552 570 490 536 436',
+    'M340 432C375 458 420 468 462 468M546 466C640 455 730 430 792 396',
+    O(560, 320, 22) + O(632, 346, 16) + O(504, 292, 14),
+    O(112, 300, 18) + O(82, 236, 13) + O(128, 180, 22),
+  ],
+  fills: [
+    ['#5a69c4', 'M440 236C460 170 510 130 565 118C555 165 570 215 605 254Z'],
+    ['#7c8be6', 'M800 375C830 340 860 290 905 262C915 320 895 360 868 390C895 425 910 470 895 520C850 495 825 450 800 405Z'],
+    ['#7c8be6', 'M150 400C190 290 330 225 500 235C640 245 740 310 800 375L800 405C730 470 630 530 490 545C330 560 170 500 150 400Z'],
+    ['#f6f3ff', 'M150 400C170 500 330 560 490 545C630 530 730 470 796 402C730 430 640 455 546 466L462 468C420 468 375 458 340 432C290 472 230 468 182 430Z'],
+    ['#fff', 'M216 452L234 484L254 463ZM272 463L294 484L308 453Z'],
+    ['#5a69c4', 'M462 440C458 510 492 572 556 602C578 552 570 490 536 436Z' + O(560, 320, 22) + O(632, 346, 16) + O(504, 292, 14)],
+    ['#2b2440', O(285, 350, 21, 27)], ['#fff', O(278, 339, 7)],
+    ['#e6fbff', O(112, 300, 18) + O(82, 236, 13) + O(128, 180, 22)],
   ] },
 
 { name: 'car', tile: '#5aa9ff', sky: '#bfe6ff', ground: ['#8b8f9c', 600], sound: 'beep', move: 'rumble',
@@ -426,6 +452,14 @@ const SOUNDS = {   // each returns its length in seconds
     });
     return .8;
   },
+  splash(c, out, t) {   // a splash, then bubbles popping up
+    hiss(c, filt(c, gain(c, out, t, [[.03, .6], [.2, .3], [.6, 0]]), 'lowpass', 1, t, [[0, 2600], [.6, 400]]), t, .6);
+    [.35, .52, .66, .85, 1, 1.2].forEach((dt, i) => {
+      const s = t + dt, h = 320 + (i * 137) % 260;
+      tone(c, gain(c, out, s, [[.015, .45], [.12, 0]]), 'sine', s, .12, [[0, h], [.12, h * 2.1]]);
+    });
+    return 1.4;
+  },
   beep(c, out, t) {
     [[0, .16], [.26, .36]].forEach(([dt, d]) => {
       const s = t + dt, g = gain(c, out, s, [[.015, .28], [d - .03, .28], [d, 0]]), f = filt(c, g, 'lowpass', 1, s, [[0, 2400]]);
@@ -607,6 +641,7 @@ const MOVES = {
   wiggle: [[0, 0, 0], [0, 0, -7], [0, 0, 7], [0, -20, -6], [0, 0, 6], [0, -12, -3], [0, 0, 0]],
   rumble: [[0, 0, 0], [-8, -4, -1.5], [8, 0, 1.5], [-6, -22, -4], [8, 0, 3], [-4, -5, -1], [0, 0, 0]],
   zoom: [[0, 0, 0], [-45, 0, -3], [-50, -4, -4], [60, 0, 1], [40, -6, -2], [15, 0, 1], [0, 0, 0]],
+  swim: [[0, 0, 0], [-25, -12, 4], [-45, 6, -5], [-20, -16, 5], [15, 4, -4], [10, -8, 2], [0, 0, 0]],
   fly: [[0, 0, 0], [10, -30, -5], [25, -10, 5], [40, -45, -6], [20, -10, 4], [8, -15, -2], [0, 0, 0]],
 };
 function perform() {   // the wiggle and the sound; touching the finished picture plays it again
