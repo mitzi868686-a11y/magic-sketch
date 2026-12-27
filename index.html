@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Magic Sketch</title>
-<meta name="claude:search" content="Magic Sketch, a children's touch drawing game for iPad. Pick a cat, dog, Pip the mouse, Poppy the mouse, Bubbles the baby shark, car, sports car, dump truck, airplane or helicopter; a dotted line shows where the next line goes and each swipe near it draws it in the chosen crayon color. The finished picture colors itself in, wiggles and makes its sound. Bright yellow picture menu; white paper in a blue frame with eight crayons down the right side.">
+<meta name="claude:search" content="Magic Sketch, a children's touch drawing game for iPad. Pick a cat, dog, Pip the mouse, a duck, Bubbles the baby shark, car, sports car, dump truck, airplane or helicopter; a dotted line shows where the next line goes, and tracing along it fills it in with the chosen crayon color. The finished picture colors itself in, wiggles and makes its sound. Bright yellow picture menu; white paper in a blue frame with eight crayons down the right side.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Magic Sketch">
@@ -87,7 +87,7 @@ const $ = id => document.getElementById(id);
 
 /* ---------- The pictures ----------
    Each drawing sits in a 1000 x 700 box.
-   lines: one entry = one swipe, in drawing order. An entry with several "M" parts draws them one after another.
+   lines: one entry = one line to trace, in drawing order. An entry with several "M" parts draws them one after another.
           Put ['spin', d] or ['rotor', d] to make that line turn once the picture is finished.
    fills: [color, d] painted underneath when the picture is finished. */
 const O = (x, y, r, ry = r) => `M${x - r} ${y}A${r} ${ry} 0 1 1 ${x + r} ${y}A${r} ${ry} 0 1 1 ${x - r} ${y}Z`;
@@ -181,34 +181,28 @@ const DRAWINGS = [
     ['#eda91c', O(178, 590, 11) + O(238, 594, 9)],
   ] },
 
-{ name: 'mouse named Poppy', tile: '#ffd9a0', sky: '#d9f2ff', ground: ['#8fd07a', 600], sound: 'squeak', move: 'wiggle',
+{ name: 'duck', tile: '#c5e56c', sky: '#ffeec4', ground: ['#5db8e8', 612], sound: 'quack', move: 'swim',
   lines: [
-    'M460 160C390 170 340 232 354 296C368 350 418 392 460 392C502 392 552 350 566 296C580 232 530 170 460 160Z',
-    'M390 190C340 118 262 92 206 122C206 186 266 244 352 256',
-    'M530 190C580 118 658 92 714 122C714 186 654 244 568 256',
-    O(420, 262, 14, 19) + O(500, 262, 14, 19),
-    'M432 292L488 292L460 320ZM432 330L488 330L488 366L432 366ZM460 330L460 366',
-    'M396 318L300 306M398 334L304 350M524 318L620 306M522 334L616 350',
-    'M400 372C340 430 318 520 326 596L594 596C602 520 580 430 520 372',
-    'M344 456C420 478 500 478 576 456M328 526C420 550 500 550 592 526',
-    'M326 612C326 584 432 584 432 612ZM488 612C488 584 594 584 594 612Z',
-    'M328 570C250 596 176 566 186 500C196 450 252 456 246 500',
-    'M560 420C620 462 668 462 706 436M738 596L738 306M738 520C770 474 810 470 832 482C822 520 786 540 738 540',
-    [0, 1, 2, 3, 4, 5].map(i => O(+(738 + 46 * Math.cos(i * Math.PI / 3)).toFixed(1), +(246 + 46 * Math.sin(i * Math.PI / 3)).toFixed(1), 25)).join('') + O(738, 246, 24),
+    'M556 322C498 288 486 218 524 166C566 116 650 116 688 166C716 208 712 262 688 300',
+    'M702 196C744 188 800 202 824 228C800 252 748 260 706 250',
+    O(626, 204, 16, 21),
+    'M544 312C590 344 648 340 698 290M550 346C600 372 664 366 712 316',
+    'M698 300C734 340 764 390 756 446C744 544 660 592 540 592L380 592C260 592 184 520 166 404',
+    'M550 330C510 382 440 388 360 374C290 362 226 346 150 296C140 334 150 372 166 404',
+    'M330 446C390 402 510 402 588 442C566 524 466 552 398 522C364 508 342 484 330 446',
+    'M392 466C424 482 456 484 488 476M424 502C452 510 480 508 506 496',
+    'M884 612L884 392M884 392C866 380 866 280 884 268C902 280 902 380 884 392',
+    'M60 632Q100 606 140 632T220 632T300 632T380 632T460 632T540 632T620 632T700 632T780 632T860 632',
   ],
   fills: [
-    ['#4caf50', 'M732 306L744 306L744 596L732 596ZM738 520C770 474 810 470 832 482C822 520 786 540 738 540Z'],
-    ['#b9a3e3', 'M390 190C340 118 262 92 206 122C206 186 266 244 352 256ZM530 190C580 118 658 92 714 122C714 186 654 244 568 256Z'],
-    ['#ffd0dc', 'M372 196C326 146 276 126 232 138C240 186 290 224 350 234ZM548 196C594 146 644 126 688 138C680 186 630 224 570 234Z'],
-    ['#22a39f', 'M400 372C340 430 318 520 326 596L594 596C602 520 580 430 520 372Z'],
-    ['#fff4d6', 'M344 456C420 478 500 478 576 456C586 480 590 504 592 526C500 550 420 550 328 526C330 502 336 478 344 456Z'],
-    ['#b9a3e3', 'M326 612C326 584 432 584 432 612ZM488 612C488 584 594 584 594 612Z'],
-    ['#b9a3e3', 'M460 160C390 170 340 232 354 296C368 350 418 392 460 392C502 392 552 350 566 296C580 232 530 170 460 160Z'],
-    ['#efe7ff', O(460, 338, 56, 44)],
-    ['#2b2440', O(420, 262, 14, 19) + O(500, 262, 14, 19)], ['#fff', O(425, 254, 5) + O(505, 254, 5)],
-    ['#e0708a', 'M432 292L488 292L460 320Z'], ['#fff', 'M432 330L488 330L488 366L432 366Z'],
-    ['#ff7a4d', [0, 1, 2, 3, 4, 5].map(i => O(+(738 + 46 * Math.cos(i * Math.PI / 3)).toFixed(1), +(246 + 46 * Math.sin(i * Math.PI / 3)).toFixed(1), 25)).join('')],
-    ['#ffd23f', O(738, 246, 26)],
+    ['#e9dcc3', 'M550 330C510 382 440 388 360 374C290 362 226 346 150 296C140 334 150 372 166 404C184 520 260 592 380 592L540 592C660 592 744 544 756 446C764 390 734 340 698 300Z'],
+    ['#a8683f', 'M550 346C610 410 640 510 604 588C690 568 746 520 756 446C764 390 736 344 704 306Z'],
+    ['#c4a982', 'M330 446C390 402 510 402 588 442C566 524 466 552 398 522C364 508 342 484 330 446Z'],
+    ['#ffb02e', 'M702 196C744 188 800 202 824 228C800 252 748 260 706 250Z'],
+    ['#2f9e6b', 'M556 322C498 288 486 218 524 166C566 116 650 116 688 166C716 208 712 262 698 290C648 340 590 344 544 312Z'],
+    ['#ffffff', 'M544 312C590 344 648 340 698 290L712 316C664 366 600 372 550 346Z'],
+    ['#2b2440', O(626, 204, 16, 21)], ['#fff', O(632, 195, 6)],
+    ['#8a5a34', 'M884 392C866 380 866 280 884 268C902 280 902 380 884 392Z'],
   ] },
 
 { name: 'baby shark named Bubbles', tile: '#a5e8f7', sky: '#8edcf0', ground: ['#f2d9a0', 645], sound: 'splash', move: 'swim',
@@ -377,7 +371,7 @@ function pick(c) {
 
 /* ---------- Menu ---------- */
 $('tiles').innerHTML = DRAWINGS.map((p, i) =>
-  `<button class="tile" data-i="${i}" aria-label="Draw a ${p.name}" style="background:${p.tile}"><svg viewBox="0 60 1000 640">${fillMarkup(p)}` +
+  `<button class="tile" data-i="${i}" aria-label="Draw ${/^[aeiou]/.test(p.name) ? 'an' : 'a'} ${p.name}" style="background:${p.tile}"><svg viewBox="0 60 1000 640">${fillMarkup(p)}` +
   p.lines.map(l => `<path fill="none" stroke="#2b2440" stroke-width="16" d="${parts(l).d}"/>`).join('') + '</svg></button>').join('') +
   `<button class="tile" data-i="-1" aria-label="Surprise picture" style="background:#fff"><svg viewBox="0 0 1000 640"><path fill="none" stroke="#8a3ffc" stroke-width="80" d="M370 205C375 75 625 75 625 215C625 310 500 310 500 415"/><path fill="#e0218a" d="${O(500, 535, 50)}"/><path fill="#ffc928" d="M200 330l28 62 66 8-48 46 12 66-58-32-58 32 12-66-48-46 66-8ZM800 130l28 62 66 8-48 46 12 66-58-32-58 32 12-66-48-46 66-8Z"/></svg></button>`;
 
@@ -452,6 +446,13 @@ const SOUNDS = {   // each returns its length in seconds
     });
     return .8;
   },
+  quack(c, out, t) {
+    [0, .3, .56].forEach(dt => {
+      const s = t + dt, g = gain(c, out, s, [[.02, 1.1], [.12, .9], [.22, 0]]);
+      tone(c, filt(c, g, 'bandpass', 3, s, [[0, 1000], [.06, 1500], [.22, 900]]), 'sawtooth', s, .22, [[0, 250], [.05, 330], [.22, 210]]);
+    });
+    return .9;
+  },
   splash(c, out, t) {   // a splash, then bubbles popping up
     hiss(c, filt(c, gain(c, out, t, [[.03, .6], [.2, .3], [.6, 0]]), 'lowpass', 1, t, [[0, 2600], [.6, 400]]), t, .6);
     [.35, .52, .66, .85, 1, 1.2].forEach((dt, i) => {
@@ -508,12 +509,16 @@ function pluck(i, v = .3, dt = 0) {
 /* ---------- Drawing ---------- */
 const play = $('play'), paper = $('paper'), pic = $('pic'), fx = $('fx'), pen = fx.getContext('2d');
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const FULL_SWIPE = 380;   // finger travel, in px, that draws a whole line
-const KEEP_GOING = 260;   // if the finger never lifts, this much more travel counts as another swipe
-const START = 12;         // smallest movement that counts as a swipe
-const NEAR = 132;         // a touch this close to the dotted line, in px, counts at all: one inch on a full-size iPad
-const REACH = 75;         // how close to the dotted line, in px, counts as tracing it
-let cur = -1, lines = [], at = 0, active = null, queued = 0, finished = false, busyUntil = 0, timers = [];
+/* A line is a row of small cells. A cell fills in when a finger moves over it, roughly along the line. Nothing fills by itself.
+   To make tracing easier or harder, change these. An inch on a full-size iPad is 132 px. */
+const REACH = 53;         // how far off the dotted line, in px, a finger can be and still fill it
+const ENOUGH = .75;       // how much of a line has to be traced before the rest finishes by itself
+const STRETCH = 1.5;      // most line, in px, that 1 px of finger movement can fill, so small wiggles don't draw much
+const START = 24;         // finger travel, in px, before a touch counts at all, so taps draw nothing (a bit less on very short dashes)
+const LEAN = .7;          // how closely the finger's direction must follow the line: 0 = any direction, 1 = exactly
+const DRIFT = 120;        // scribbling off the line costs up to this many px of tracing before ink flows again; lifting clears it
+const TIRED = 3;          // after moving this many times the line's length nearby without finishing it, REACH grows by half
+let cur = -1, lines = [], at = 0, finishing = false, finished = false, busyUntil = 0, timers = [];
 let fingers = new Map(), bits = [], matrix = null, idle = 0, last = 0, bag = [];
 
 const later = (f, ms) => timers.push(setTimeout(f, ms));
@@ -522,7 +527,7 @@ function open(i) {
   timers.forEach(clearTimeout); timers = [];
   cur = i;
   const p = DRAWINGS[i];
-  lines = []; at = 0; active = null; queued = 0; finished = false; idle = 0; busyUntil = 0; fingers.clear(); bits = [];
+  lines = []; at = 0; finishing = false; finished = false; idle = 0; busyUntil = 0; fingers.clear(); bits = [];
   play.classList.remove('done'); $('next').classList.remove('show');
   paper.style.backgroundColor = '#fff';
   pic.setAttribute('aria-label', p.name);
@@ -535,13 +540,12 @@ function open(i) {
   pic.querySelectorAll('.line').forEach(g => {
     let total = 0;
     const segs = [...g.children].map(el => {
-      const len = el.getTotalLength(), s = { el, len, from: total };
+      const len = el.getTotalLength(), s = { el, len };
       total += len;
-      el.style.strokeDasharray = `${len} ${len + 40}`;
       el.style.visibility = 'hidden';
       return s;
     });
-    lines.push({ segs, total, p: 0, trail: [] });
+    lines.push({ segs, total, trail: [], begun: false, bank: 0, effort: 0 });
   });
   $('dots').innerHTML = lines.map(() => '<i></i>').join('');
   size();
@@ -549,80 +553,104 @@ function open(i) {
   pick(color);
 }
 
-function show(line) {
-  const reach = line.p * line.total;
-  let tip = null;
+function show(line) {   // ink on the traced cells only
   for (const s of line.segs) {
-    const n = Math.max(0, Math.min(s.len, reach - s.from));
-    if (n <= 0) continue;
+    const cells = line.trail.filter(q => q.s === s), step = s.len / (cells.length - 1), dash = [];
+    if (!cells.some(q => q.on)) continue;
     s.el.style.visibility = 'visible';
-    if (n >= s.len) s.el.style.strokeDasharray = 'none';
-    else { s.el.style.strokeDashoffset = s.len - n; tip = s.el.getPointAtLength(n); }
+    if (cells.every(q => q.on)) { s.el.style.strokeDasharray = 'none'; continue; }
+    const runs = [];   // traced stretches, as [start, end] along the line
+    cells.forEach((q, i) => {
+      if (!q.on) return;
+      const a = Math.max(0, (i - .5) * step), b = Math.min(s.len, (i + .5) * step), r = runs[runs.length - 1];
+      if (r && a - r[1] < .01) r[1] = b; else runs.push([a, b]);
+    });
+    runs.forEach(([a, b], i) => dash.push(b - a, i + 1 < runs.length ? runs[i + 1][0] - b : s.len * 2 + 40));
+    s.el.style.strokeDashoffset = -runs[0][0];
+    s.el.style.strokeDasharray = dash.map(v => v.toFixed(1)).join(' ');
   }
-  return tip;
 }
 
-/* The dotted line: where the next line goes, with a pulsing dot where it starts. */
+/* The dotted line: where the next line goes, with a pulsing dot at the first part still to trace. */
 let handMove = null;
 function guide() {
   stopHand();
   const line = lines[at], g = $('guide');
   if (!line) { g.innerHTML = ''; return; }
-  const a = line.segs[0].el.getPointAtLength(0);
-  g.innerHTML = line.segs.map(s => `<path d="${s.el.getAttribute('d')}"/>`).join('') + `<circle cx="${a.x}" cy="${a.y}" r="15" fill="${color}"/>`;
+  g.innerHTML = line.segs.map(s => `<path d="${s.el.getAttribute('d')}"/>`).join('') + `<circle r="15" fill="${color}"/>`;
+  moveDot();
 }
-function measure() {   // every line as points on the screen, so a finger can be matched to it
+function moveDot() {
+  const q = lines[at].trail.find(q => !q.on), dot = document.querySelector('#guide circle');
+  if (q && dot) { dot.setAttribute('cx', q.ux); dot.setAttribute('cy', q.uy); }
+}
+function measure() {   // every line as cells on the screen, so a finger can be matched to them; keeps what is already traced
   if (matrix) for (const line of lines) {
+    const old = line.trail, k = matrix.a;
     line.trail = [];
-    line.segs.forEach((s, k) => {
-      const n = Math.max(6, Math.ceil(s.len / 14));
+    line.segs.forEach(s => {
+      const n = Math.max(6, Math.ceil(s.len / 14)), step = s.len / n;
       for (let i = 0; i <= n; i++) {
-        const q = s.el.getPointAtLength(s.len * i / n);
-        line.trail.push({ x: q.x * matrix.a + matrix.e, y: q.y * matrix.d + matrix.f, p: (s.from + s.len * i / n) / line.total, k });
+        const l = step * i, q = s.el.getPointAtLength(l), a = s.el.getPointAtLength(Math.max(0, l - 4)), b = s.el.getPointAtLength(Math.min(s.len, l + 4));
+        const h = Math.hypot(b.x - a.x, b.y - a.y) || 1, was = old[line.trail.length];
+        line.trail.push({ x: q.x * k + matrix.e, y: q.y * matrix.d + matrix.f, ux: q.x, uy: q.y, tx: (b.x - a.x) / h, ty: (b.y - a.y) / h,
+          px: step * k, small: s.len * k < 260, s, on: !!was && was.on });
       }
     });
+    line.px = line.total * k;
+    line.start = Math.max(14, Math.min(START, ...line.segs.map(s => s.len * k * .7)));
   }
 }
-const isNear = (line, x, y) => !!line && line.trail.some(q => Math.hypot(q.x - x, q.y - y) < NEAR);
-function trace(x, y) {   // finger on the dotted line? then the crayon line goes exactly as far as the finger
-  let best = null, near = REACH;
-  for (const q of active.trail) {
-    if (q.p < active.p - .02 || q.p > active.p + .3) continue;
-    const d = Math.hypot(q.x - x, q.y - y);
-    if (d < near) { near = d; best = q; }
+/* The finger moved a short step to x, y, heading along hx, hy. Fill the cells it passed over. Returns whether it is near the line. */
+function trace(x, y, d, hx, hy) {
+  const line = lines[at], reach = REACH * (line.effort > line.px * TIRED ? 1.5 : 1);
+  const near = [];
+  let beside = false, follows = false;
+  for (const q of line.trail) {
+    const off = Math.hypot(q.x - x, q.y - y);
+    if (off >= reach) continue;
+    beside = true;
+    if (!q.small && Math.abs(q.tx * hx + q.ty * hy) < LEAN) continue;
+    follows = true;
+    if (!q.on) near.push([off, q]);
   }
-  if (best) active.p = Math.max(active.p, best.p);
-  return !!best;
+  if (beside) line.effort += d;
+  if (!follows) { line.bank = Math.max(line.bank - d, -DRIFT); return beside; }   // away from the line or cutting across it: scribbling
+  line.bank = Math.min(line.bank + d * STRETCH, 40);
+  near.sort((a, b) => a[0] - b[0]);
+  let filled = false;
+  for (const [, q] of near) {
+    if (line.bank < q.px) break;
+    line.bank -= q.px; q.on = filled = true;
+  }
+  if (filled) {
+    if (!line.begun) { line.begun = true; pluck(at); }
+    line.color = color;
+    line.segs.forEach(s => { s.el.style.stroke = color; });
+    show(line); moveDot();
+    if (line.trail.filter(q => q.on).length >= line.trail.length * ENOUGH) finishing = true;
+  }
+  return true;
 }
 function showHand() {
   if (handMove || !lines[at]) return;
-  const h = $('hand'), w = h.getBoundingClientRect().width, pts = lines[at].trail.filter(q => q.k === 0);
+  const all = lines[at].trail, first = all.findIndex(q => !q.on), pts = [];   // show the first part still to trace
+  for (let i = first; i >= 0 && i < all.length && !all[i].on && all[i].s === all[first].s; i++) pts.push(all[i]);
+  if (!pts.length) return;
+  const h = $('hand'), w = h.getBoundingClientRect().width;
   const put = (q, o) => ({ opacity: o, transform: `translate(${q.x - w * .47}px,${q.y - w * .04}px)` });
   const end = pts[pts.length - 1];
   handMove = h.animate([put(pts[0], 0), put(pts[0], .95), ...pts.map(q => put(q, .95)), put(end, 0)], { duration: 1400 + pts.length * 45, iterations: Infinity });
 }
 function stopHand() { if (handMove) { handMove.cancel(); handMove = null; } }
 
-function begin() {
-  if (at >= lines.length) return;
-  active = lines[at];
-  active.color = color;
-  active.segs.forEach(s => { s.el.style.stroke = color; });
-  stopHand();
-  pluck(at);
-}
 function endLine() {
   const dot = $('dots').children[at];
-  dot.classList.add('on'); dot.style.backgroundColor = active.color;
-  at++; active = null;
+  dot.classList.add('on'); dot.style.backgroundColor = lines[at].color;
+  at++; finishing = false;
   guide();
   pluck(at + 1, .22);
-  if (at >= lines.length) { finished = true; queued = 0; later(finale, 350); }
-  else if (queued) { queued--; begin(); }
-}
-function swipe() {
-  if (finished) return;
-  if (active) queued = Math.min(1, queued + 1); else begin();
+  if (at >= lines.length) { finished = true; later(finale, 350); }
 }
 
 function finale() {
@@ -656,32 +684,37 @@ function perform() {   // the wiggle and the sound; touching the finished pictur
   $('art').animate(MOVES[p.move].map(([x, y, r]) => ({ transform: `translate(${x * k}px,${y * k}px) rotate(${r * k}deg)` })), { duration: dur * 1000, easing: 'ease-in-out' });
 }
 
-/* ---------- Fingers: any finger, any direction, within an inch or so of the dotted line ---------- */
+/* ---------- Fingers: any finger, either direction, along the dotted line ---------- */
 play.addEventListener('pointerdown', e => {
-  fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, far: 0, need: START, moved: false });
-  if (isNear(lines[at], e.clientX, e.clientY)) { idle = 0; stopHand(); }
   const crayon = e.target.closest('.crayon');
-  if (crayon) { pick(crayon.dataset.c); fingers.get(e.pointerId).need = 110; }   // a wobbly press on a crayon isn't a swipe
+  fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, hx: 0, hy: 0, far: 0, steps: [], moved: false, off: 0, crayon: !!crayon });
+  if (crayon) pick(crayon.dataset.c);
+  if (lines[at]) lines[at].bank = Math.max(0, lines[at].bank);
   sparkle(e.clientX, e.clientY, 4);
   if (play.classList.contains('done') && !e.target.closest('button')) perform();
 });
 window.addEventListener('pointermove', e => {
   const f = fingers.get(e.pointerId);
   if (!f) return;
-  const d = Math.hypot(e.clientX - f.x, e.clientY - f.y);
-  f.x = e.clientX; f.y = e.clientY;
-  if (Math.hypot(f.x - f.sx, f.y - f.sy) > 30) f.moved = true;
-  // Travel only counts beside the line it would draw: the dotted one, or the one after it while a line is still finishing.
-  const counts = isNear(lines[active ? at + 1 : at], f.x, f.y), drawing = active && isNear(active, f.x, f.y);
-  if (counts || drawing) { idle = 0; stopHand(); }
-  else if (!finished && f.moved) idle = Math.max(idle, 2.2);   // too far away: bring the hand out soon to show her where
-  if (counts || drawing || finished) sparkle(f.x, f.y, 1);
-  if (counts) f.far += d;
-  if (counts && f.far >= f.need) {
-    if (f.need < KEEP_GOING || !active) { f.need = Infinity; swipe(); }
+  const dx = e.clientX - f.x, dy = e.clientY - f.y, d = Math.hypot(dx, dy), n = Math.ceil(d / 8);
+  if (!d) return;
+  f.far += d;
+  if (Math.hypot(e.clientX - f.sx, e.clientY - f.sy) > 30) f.moved = true;
+  let beside = false;
+  for (let i = 1; i <= n; i++) {   // a quick finger jumps between readings, so walk the gap in short steps
+    const keep = Math.exp(-d / n / 20);   // heading over about the last 20 px, so a wobble doesn't count as a turn
+    f.hx = f.hx * keep + dx / d * (1 - keep); f.hy = f.hy * keep + dy / d * (1 - keep);
+    const h = Math.hypot(f.hx, f.hy) || 1;
+    f.steps.push([f.x + dx * i / n, f.y + dy * i / n, d / n, f.hx / h, f.hy / h]);
   }
-  if (active) { f.on = trace(f.x, f.y); if (!f.on && f.need === Infinity && isNear(active, f.x, f.y)) active.p += d / FULL_SWIPE; }
-  else if (f.need === Infinity) { f.far = 0; f.need = KEEP_GOING; }
+  if (lines[at] && f.far >= lines[at].start) {   // it's a stroke, not a tap: use everything since the finger came down
+    for (const step of f.steps) if (!finishing && !finished) beside = trace(...step) || beside;
+    f.steps = [];
+  }
+  f.x = e.clientX; f.y = e.clientY;
+  if (beside) { idle = 0; f.off = 0; stopHand(); }
+  else if (!finished && !finishing && !f.crayon) { f.off += d; if (f.off > 40) idle = Math.max(idle, 2.2); }   // too far away: bring the hand out soon to show her where
+  if (beside || finished) sparkle(f.x, f.y, 1);
 });
 let dragged = false;
 const lift = e => { const f = fingers.get(e.pointerId); if (f) dragged = f.moved; fingers.delete(e.pointerId); wakeAudio(); };
@@ -700,17 +733,14 @@ function frame(now) {
   last = now;
   requestAnimationFrame(frame);
   if (play.hidden) return;
-  if (active) {
-    // Her movement pulls the line along; it also creeps by itself, and finishes quickly once she lifts, so it never gets stuck.
-    const pulling = [...fingers.values()].filter(f => f.need === Infinity);   // a hand resting on the glass isn't pulling
-    active.p += dt / (queued ? .2 : !pulling.length ? .55 : pulling.some(f => f.on) ? 9 : 2.4);
-    if (active.p > 1) active.p = 1;
-    const tip = show(active);
-    if (tip && matrix && bits.length < 160) {
-      const q = tip.matrixTransform ? tip.matrixTransform(matrix) : tip;
-      bits.push({ x: q.x, y: q.y, vx: Math.random() * 160 - 80, vy: Math.random() * 160 - 80, g: 0, r: 4 + Math.random() * 7, life: .45, c: '#ffc928' });
-    }
-    if (active.p >= 1) endLine();
+  if (finishing) {   // traced enough: the gaps close quickly, start to end
+    const line = lines[at], gaps = line.trail.filter(q => !q.on);
+    gaps.slice(0, Math.ceil(line.trail.length * dt / .6)).forEach(q => {
+      q.on = true;
+      if (bits.length < 160) bits.push({ x: q.x, y: q.y, vx: Math.random() * 160 - 80, vy: Math.random() * 160 - 80, g: 0, r: 4 + Math.random() * 7, life: .45, c: '#ffc928' });
+    });
+    show(line);
+    if (line.trail.every(q => q.on)) endLine();
   } else if (!finished) {
     idle += dt;
     if (idle > 3) showHand();
@@ -757,7 +787,7 @@ $('crayons').addEventListener('click', e => { const b = e.target.closest('.crayo
 $('home').addEventListener('click', () => {
   if (dragged) return;
   timers.forEach(clearTimeout); timers = [];
-  play.hidden = true; $('menu').hidden = false; active = null; stopHand(); fingers.clear();
+  play.hidden = true; $('menu').hidden = false; finishing = false; stopHand(); fingers.clear();
 });
 $('next').addEventListener('click', () => { if (!dragged) open((cur + 1) % DRAWINGS.length); });
 
