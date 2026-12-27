@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Magic Sketch</title>
+<meta name="claude:search" content="Magic Sketch, a children's touch drawing game for iPad. Pick a cat, dog, car, sports car, dump truck, airplane or helicopter; a dotted line shows where the next line goes and each swipe draws it in the chosen crayon color. The finished picture colors itself in, wiggles and makes its sound. Bright yellow picture menu; white paper in a blue frame with eight crayons down the right side.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Magic Sketch">
+<meta name="theme-color" content="#ffc928">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{--ink:#2b2440;--sun:#ffc928}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--sun);color:var(--ink);font-family:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",system-ui,sans-serif}
+body{position:fixed;inset:0;touch-action:none}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;border:0;padding:0;cursor:pointer;touch-action:none}
+button:focus-visible{outline:6px solid var(--ink);outline-offset:3px}
+
+#menu{position:absolute;inset:0;display:flex;flex-direction:column;padding:2.5vmin 3vmin 6vmin;gap:2vmin}
+h1{margin:0;text-align:center;font-size:clamp(32px,6.5vmin,52px);line-height:1.05;font-weight:800}
+#tiles{flex:1;min-height:0;display:grid;gap:2.4vmin;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+@media(orientation:portrait){#tiles{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}}
+.tile{border-radius:4vmin;overflow:hidden;box-shadow:0 1vmin 0 rgba(43,36,64,.22);transition:transform .12s}
+.tile:active{transform:translateY(.7vmin) scale(.98)}
+.tile svg{width:100%;height:100%;display:block;padding:5%}
+
+#play{--rail:clamp(104px,17vmin,150px);position:absolute;inset:0;background:#62b4ee;overflow:hidden}
+#paper{position:absolute;inset:1.8vmin var(--rail) 1.8vmin 1.8vmin;background:#fff;border-radius:2.4vmin;overflow:hidden;box-shadow:0 .5vmin 0 rgba(20,60,110,.25);transition:background-color .9s}
+#crayons{position:absolute;top:1.2vmin;bottom:1.2vmin;right:0;width:var(--rail);display:flex;flex-direction:column}
+.crayon{flex:1;min-height:0;background:none;display:flex;align-items:center;outline-offset:-6px!important}
+.crayon svg{height:min(86%,9.5vmin);width:auto;flex:none;transform:translateX(12%);transition:transform .25s cubic-bezier(.3,1.6,.5,1);filter:drop-shadow(0 3px 0 rgba(20,60,110,.28))}
+.crayon.on svg{transform:translateX(-7%) scale(1.14)}
+#pic{position:absolute;left:4%;top:14%;width:92%;height:80%;overflow:visible}
+#art{transform-box:fill-box;transform-origin:50% 90%}
+path{stroke-linecap:round;stroke-linejoin:round}
+.line path{fill:none;stroke-width:13}
+.fills,.scene,.edge{opacity:0;transition:opacity .9s}
+.done .fills,.done .scene,.done .edge{opacity:1}
+.edge path{fill:none;stroke:var(--ink);stroke-width:23}
+#guide path{fill:none;stroke:#857d9e;stroke-width:12;stroke-dasharray:.1 21}
+#guide circle{transform-box:fill-box;transform-origin:center;animation:pulse 1s ease-in-out infinite alternate}
+@keyframes pulse{from{transform:scale(.8)}to{transform:scale(1.35)}}
+.spin,.rotor{transform-box:fill-box;transform-origin:center}
+.done .spin{animation:spin 1.1s linear infinite}
+.done .rotor{animation:rotor .22s linear infinite alternate}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes rotor{to{transform:scaleX(.25)}}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#dots{position:absolute;top:4.5vmin;left:50%;transform:translateX(-50%);display:flex;gap:1.3vmin;pointer-events:none}
+#dots i{width:2.6vmin;height:2.6vmin;border-radius:50%;background:#e4e1ea;transition:transform .3s,background-color .3s}
+#dots i.on{transform:scale(1.25)}
+.done #dots{opacity:0;transition:opacity .4s}
+.big{position:absolute;top:2.5vmin;width:13vmin;height:13vmin;min-width:72px;min-height:72px;border-radius:50%;background:var(--sun);box-shadow:0 .8vmin 0 rgba(43,36,64,.22);display:grid;place-items:center}
+.big svg{width:56%;height:56%}
+#home{left:2.5vmin}
+#next{right:2.5vmin;background:#1f9d55;opacity:0;transform:scale(0);pointer-events:none;visibility:hidden}
+#next.show{opacity:1;transform:none;pointer-events:auto;visibility:visible;transition:transform .45s cubic-bezier(.3,1.7,.5,1)}
+#hand{position:absolute;left:0;top:0;width:15vmin;pointer-events:none;opacity:0}
+@media(prefers-reduced-motion:reduce){.done .spin,.done .rotor,#guide circle{animation:none}}
+</style>
+</head>
+<body>
+<main id="menu">
+  <h1>Magic Sketch</h1>
+  <div id="tiles"></div>
+</main>
+
+<section id="play" hidden aria-label="Drawing page">
+  <div id="paper">
+    <svg id="pic" viewBox="0 0 1000 700" role="img"></svg>
+    <div id="dots"></div>
+    <button class="big" id="home" aria-label="Back to pictures"><svg viewBox="0 0 60 60" fill="#2b2440"><rect x="4" y="4" width="23" height="23" rx="6"/><rect x="33" y="4" width="23" height="23" rx="6"/><rect x="4" y="33" width="23" height="23" rx="6"/><rect x="33" y="33" width="23" height="23" rx="6"/></svg></button>
+    <button class="big" id="next" aria-label="Next picture"><svg viewBox="0 0 60 60"><path d="M8 30H50M32 12L50 30L32 48" fill="none" stroke="#fff" stroke-width="10"/></svg></button>
+  </div>
+  <div id="crayons" role="group" aria-label="Crayons"></div>
+  <svg id="hand" viewBox="0 0 100 120" aria-hidden="true"><path d="M38 62V18c0-13 18-13 18 0v30c3-6 15-5 16 3 4-5 14-3 14 5 5-3 12 0 12 8v18c0 22-12 34-32 34-16 0-24-7-32-20L16 74c-7-11 7-20 14-11z" fill="#fff" stroke="#2b2440" stroke-width="6"/></svg>
+  <canvas id="fx"></canvas>
+</section>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+
+/* ---------- The pictures ----------
+   Each drawing sits in a 1000 x 700 box.
+   lines: one entry = one swipe, in drawing order. An entry with several "M" parts draws them one after another.
+          Put ['spin', d] or ['rotor', d] to make that line turn once the picture is finished.
+   fills: [color, d] painted underneath when the picture is finished. */
+const O = (x, y, r, ry = r) => `M${x - r} ${y}A${r} ${ry} 0 1 1 ${x + r} ${y}A${r} ${ry} 0 1 1 ${x - r} ${y}Z`;
+const spokes = (x, y, a, b, n) => Array.from({ length: n }, (_, i) => {
+  const t = i / n * 2 * Math.PI - Math.PI / 2, c = Math.cos(t), s = Math.sin(t);
+  return `M${(x + a * c).toFixed(1)} ${(y + a * s).toFixed(1)}L${(x + b * c).toFixed(1)} ${(y + b * s).toFixed(1)}`;
+}).join('');
+
+const DRAWINGS = [
+{ name: 'cat', tile: '#ff8fb1', sky: '#ffd6e2', ground: ['#f7a8bf', 645], sound: 'meow', move: 'wiggle',
+  lines: [
+    'M385 175C335 215 322 290 360 345C395 398 450 415 500 415C550 415 605 398 640 345C678 290 665 215 615 175',
+    'M385 175L370 72C369 56 384 52 396 62L462 122C487 116 513 116 538 122',
+    'M538 122L604 62C616 52 631 56 630 72L615 175',
+    O(432, 258, 17, 24) + O(568, 258, 17, 24),
+    'M480 312L520 312L500 335ZM500 335C498 368 462 372 448 350M500 335C502 368 538 372 552 350',
+    'M375 300L255 280M372 325L250 330M378 350L265 382',
+    'M625 300L745 280M628 325L750 330M622 350L735 382',
+    'M405 395C350 450 325 545 335 625C338 650 350 660 375 660L625 660C650 660 662 650 665 625C675 545 650 450 595 395',
+    'M412 660C406 622 432 608 458 610C486 612 498 632 496 658M588 660C594 622 568 608 542 610C514 612 502 632 504 658',
+    'M666 640C775 650 855 580 840 480C832 428 778 425 773 475C778 545 728 582 668 572',
+    'M500 138L500 182M458 146L464 178M542 146L536 178',
+  ],
+  fills: [
+    ['#ff9d3c', 'M666 640C775 650 855 580 840 480C832 428 778 425 773 475C778 545 728 582 668 572Z'],
+    ['#ff9d3c', 'M405 395C350 450 325 545 335 625C338 650 350 660 375 660L625 660C650 660 662 650 665 625C675 545 650 450 595 395Z'],
+    ['#fff1dc', O(500, 520, 82, 92)],
+    ['#fff1dc', 'M412 660C406 622 432 608 458 610C486 612 498 632 496 660ZM588 660C594 622 568 608 542 610C514 612 502 632 504 660Z'],
+    ['#ff9d3c', 'M385 175C335 215 322 290 360 345C395 398 450 415 500 415C550 415 605 398 640 345C678 290 665 215 615 175L630 72C631 56 616 52 604 62L538 122C513 116 487 116 462 122L396 62C384 52 369 56 370 72Z'],
+    ['#ffb9c9', 'M398 135L392 88L430 122ZM602 135L608 88L570 122Z'],
+    ['#fff1dc', O(500, 350, 78, 50)],
+    ['#2b2440', O(432, 258, 17, 24) + O(568, 258, 17, 24)],
+    ['#fff', O(438, 249, 6) + O(574, 249, 6)],
+    ['#f0527c', 'M480 312L520 312L500 335Z'],
+  ] },
+
+{ name: 'dog', tile: '#7ccf6b', sky: '#c9ecff', ground: ['#7ccf6b', 625], sound: 'woof', move: 'wiggle',
+  lines: [
+    'M372 168C290 110 218 175 225 248C190 250 160 264 162 295C166 338 222 350 262 342C290 362 350 368 398 332',
+    'M385 162C440 146 482 190 480 260C478 322 440 345 415 315C392 285 402 228 372 198C360 184 368 168 385 162Z',
+    O(292, 218, 14, 18),
+    'M158 274C150 246 196 232 208 252C214 274 170 292 158 274Z',
+    'M190 312C220 322 248 314 262 292M212 318C206 364 250 366 248 312',
+    'M340 366C390 372 440 350 460 315' + O(402, 390, 18),
+    'M470 304C540 285 660 280 735 302C780 318 795 350 795 400',
+    'M335 368C322 430 338 480 355 510L355 604C328 604 314 622 316 645L420 645L420 520',
+    'M420 520C500 545 590 545 665 515',
+    'M795 400C804 450 798 480 788 510L788 645L684 645C682 622 696 604 722 604L720 562C695 556 675 540 665 515',
+    'M452 532L452 622L508 622L508 540M612 532L612 622L668 622L668 545',
+    'M778 330C835 318 878 268 872 205C868 172 832 178 830 208C830 252 800 282 752 306',
+  ],
+  fills: [
+    ['#a86a38', 'M452 520L452 622L508 622L508 520ZM612 520L612 622L668 622L668 520Z'],
+    ['#c98545', 'M778 330C835 318 878 268 872 205C868 172 832 178 830 208C830 252 800 282 752 306Z'],
+    ['#c98545', 'M335 340C322 430 338 480 355 510L355 604C328 604 314 622 316 645L420 645L420 520C500 545 590 545 665 515C675 540 695 556 720 562L722 604C696 604 682 622 684 645L788 645L788 510C798 480 804 450 795 400C795 350 780 318 735 302C660 280 540 285 470 304Z'],
+    ['#a86a38', 'M560 289C552 352 640 368 676 332C692 314 690 300 684 291C640 284 600 285 560 289Z'],
+    ['#ff7d92', 'M212 318C206 364 250 366 248 310Z'],
+    ['#c98545', 'M372 168C290 110 218 175 225 248C190 250 160 264 162 295C166 338 222 350 262 342C290 362 350 368 398 332L440 260Z'],
+    ['#ff7d92', 'M212 322C206 364 250 366 248 314Z'],
+    ['#8a5328', 'M385 162C440 146 482 190 480 260C478 322 440 345 415 315C392 285 402 228 372 198C360 184 368 168 385 162Z'],
+    ['#2b2440', O(292, 218, 14, 18) + 'M158 274C150 246 196 232 208 252C214 274 170 292 158 274Z'],
+    ['#fff', O(287, 211, 5)],
+    ['#ffc928', O(402, 390, 18)],
+  ] },
+
+{ name: 'car', tile: '#5aa9ff', sky: '#bfe6ff', ground: ['#8b8f9c', 600], sound: 'beep', move: 'rumble',
+  lines: [
+    'M262 392C305 275 365 230 480 230L560 230C650 230 705 288 748 388',
+    'M262 392C190 396 150 420 148 480L148 520C148 542 160 552 180 552L238 552',
+    'M748 388C832 396 870 425 872 490L872 520C872 542 860 552 840 552L774 552',
+    ['spin', O(320, 552, 72) + O(320, 552, 26) + spokes(320, 552, 26, 48, 4)],
+    ['spin', O(692, 552, 72) + O(692, 552, 26) + spokes(692, 552, 26, 48, 4)],
+    'M402 552L610 552',
+    'M322 385C350 305 390 276 470 276L486 276L486 385Z',
+    'M526 385L526 276L560 276C622 278 658 318 688 385Z',
+    'M506 420L506 515M545 432L585 432',
+    'M868 425C822 420 812 470 870 474M150 440C178 440 178 484 149 484',
+  ],
+  fills: [
+    ['#ff4b45', 'M262 392C305 275 365 230 480 230L560 230C650 230 705 288 748 388C832 396 870 425 872 490L872 520C872 542 860 552 840 552L180 552C160 552 148 542 148 520L148 480C150 420 190 396 262 392Z'],
+    ['#d7f3ff', 'M322 385C350 305 390 276 470 276L486 276L486 385ZM526 385L526 276L560 276C622 278 658 318 688 385Z'],
+    ['#ffe27a', 'M868 425C822 420 812 470 870 474Z'], ['#ffb03b', 'M150 440C178 440 178 484 149 484Z'],
+    ['#3a3a4a', O(320, 552, 72) + O(692, 552, 72)], ['#e9edf2', O(320, 552, 48) + O(692, 552, 48)],
+  ] },
+
+{ name: 'sports car', tile: '#ff6b57', sky: '#ffe3a8', ground: ['#6f7280', 575], sound: 'vroom', move: 'zoom',
+  lines: [
+    'M120 405C170 386 230 378 290 372C350 300 410 268 490 268C570 268 625 312 682 372C785 378 885 405 922 462',
+    'M120 405C102 440 102 490 116 518L204 524',
+    'M922 462C934 492 926 520 904 524L818 524',
+    ['spin', O(286, 524, 74) + O(286, 524, 18) + spokes(286, 524, 18, 52, 5)],
+    ['spin', O(736, 524, 74) + O(736, 524, 18) + spokes(736, 524, 18, 52, 5)],
+    'M368 530L654 530',
+    'M344 370C388 318 428 300 482 300L482 370Z',
+    'M512 370L512 300C562 304 598 334 632 372Z',
+    'M96 336C130 318 180 314 228 322L218 350L104 362ZM150 358L160 388',
+    'M872 424C842 414 818 420 808 434C832 450 868 452 900 446',
+    'M408 425L620 412L590 462L440 470Z',
+    'M20 420L78 420M0 465L72 465M30 510L80 510',
+  ],
+  fills: [
+    ['#ffc928', 'M96 336C130 318 180 314 228 322L218 350L104 362Z'],
+    ['#ffc928', 'M120 405C170 386 230 378 290 372C350 300 410 268 490 268C570 268 625 312 682 372C785 378 885 405 922 462C934 492 926 520 904 524L818 530L204 530L116 518C102 490 102 440 120 405Z'],
+    ['#cdeeff', 'M344 370C388 318 428 300 482 300L482 370ZM512 370L512 300C562 304 598 334 632 372Z'],
+    ['#fff', 'M872 424C842 414 818 420 808 434C832 450 868 452 900 446Z'],
+    ['#2b2440', 'M408 425L620 412L590 462L440 470Z'],
+    ['#3a3a4a', O(286, 524, 74) + O(736, 524, 74)], ['#f3f5f8', O(286, 524, 54) + O(736, 524, 54)],
+  ] },
+
+{ name: 'dump truck', tile: '#ffa03a', sky: '#d3f0ff', ground: ['#c99a62', 610], sound: 'honk', move: 'rumble',
+  lines: [
+    'M120 235L560 235L525 462L205 462Z',
+    'M590 505L590 235C590 218 600 208 618 208L715 208C742 208 756 220 766 246L800 345L862 362C882 368 890 382 890 402L890 540L818 540',
+    'M205 468L165 468L165 510L590 510M480 545L668 545',
+    ['spin', O(258, 562, 66) + O(258, 562, 24) + spokes(258, 562, 24, 44, 4)],
+    ['spin', O(410, 562, 66) + O(410, 562, 24) + spokes(410, 562, 24, 44, 4)],
+    ['spin', O(744, 562, 66) + O(744, 562, 24) + spokes(744, 562, 24, 44, 4)],
+    'M632 252L706 252C718 252 726 260 730 270L755 345L632 345Z',
+    'M152 230C200 150 262 176 312 142C382 96 462 150 532 230',
+    'M250 275L272 422M345 275L352 422M440 275L432 422',
+    'M888 410C850 406 848 454 888 456M640 385L675 385',
+  ],
+  fills: [
+    ['#9a6236', 'M152 235C200 150 262 176 312 142C382 96 462 150 532 235Z'],
+    ['#55586a', 'M165 468L590 468L590 545L258 545L258 510L165 510Z'],
+    ['#ffc928', 'M120 235L560 235L525 462L205 462Z'],
+    ['#ff7a2f', 'M590 540L590 235C590 218 600 208 618 208L715 208C742 208 756 220 766 246L800 345L862 362C882 368 890 382 890 402L890 540Z'],
+    ['#d7f3ff', 'M632 252L706 252C718 252 726 260 730 270L755 345L632 345Z'],
+    ['#ffe27a', 'M888 410C850 406 848 454 888 456Z'],
+    ['#3a3a4a', O(258, 562, 66) + O(410, 562, 66) + O(744, 562, 66)],
+    ['#f3f5f8', O(258, 562, 44) + O(410, 562, 44) + O(744, 562, 44)],
+  ] },
+
+{ name: 'airplane', tile: '#53c7e8', sky: '#8fd8ff', clouds: 1, sound: 'jet', move: 'fly',
+  lines: [
+    'M225 312C400 284 620 278 745 290C845 300 905 335 905 368C905 410 835 430 745 434',
+    'M745 434C693 436 637 436 583 436M423 429C347 424 282 415 245 402C236 399 228 396 221 393M174 366C162 355 154 342 150 328L225 312',
+    'M150 328L108 172C104 154 116 148 132 149L184 152C200 154 208 162 216 176L292 300',
+    'M455 385L318 575C310 590 322 600 338 596L402 582L645 385Z',
+    'M492 282L432 152C426 138 438 132 450 134L492 142L622 280',
+    'M205 350L92 408C80 416 88 428 102 426L160 420L292 362Z',
+    'M812 304C796 330 806 352 834 352L900 352',
+    O(385, 338, 17) + O(455, 334, 17) + O(525, 332, 17),
+    O(595, 331, 17) + O(665, 332, 17) + O(735, 335, 17),
+    'M497 505L552 505C578 507 578 556 552 558L432 558',
+  ],
+  fills: [
+    ['#d9443c', 'M492 285L432 152C426 138 438 132 450 134L492 142L622 285Z'],
+    ['#ff5a4f', 'M150 328L108 172C104 154 116 148 132 149L184 152C200 154 208 162 216 176L292 304Z'],
+    ['#ffffff', 'M150 328L225 312C400 284 620 278 745 290C845 300 905 335 905 368C905 410 835 430 745 434C560 440 330 432 245 402C190 384 158 360 150 328Z'],
+    ['#2f7fe0', 'M812 304C796 330 806 352 834 352L902 352C888 326 855 311 812 304Z'],
+    ['#8fd8ff', [385, 455, 525, 595, 665, 735].map((x, i) => O(x, [338, 334, 332, 331, 332, 335][i], 17)).join('')],
+    ['#ffc928', 'M497 505L552 505C578 507 578 556 552 558L432 558Z'],
+    ['#ff5a4f', 'M455 385L318 575C310 590 322 600 338 596L402 582L645 385Z'],
+    ['#ff5a4f', 'M205 350L92 408C80 416 88 428 102 426L160 420L292 362Z'],
+  ] },
+
+{ name: 'helicopter', tile: '#b18cff', sky: '#cfe4ff', clouds: 1, sound: 'chop', move: 'fly',
+  lines: [
+    'M400 300C470 235 650 225 735 290C800 340 822 420 775 462C750 484 720 490 690 490L490 490C410 490 370 440 362 390',
+    'M400 300L142 282C122 282 120 318 140 324L362 390',
+    'M165 282L128 182C124 172 116 168 106 169L78 172C68 174 66 182 70 192L122 296',
+    'M540 246L540 188M580 243L580 188',
+    ['rotor', 'M560 188L250 176C232 176 232 158 250 158L870 158C888 158 888 176 870 176L560 188'],
+    'M632 292C715 294 765 340 782 402L632 402Z',
+    'M455 300L588 300L588 458L455 458ZM555 390L568 390',
+    'M480 330L562 330L562 372L480 372Z',
+    'M500 490L478 565M670 490L692 565',
+    'M392 565L750 565C785 565 800 548 804 528',
+    ['spin', spokes(100, 236, 0, 58, 4)],
+  ],
+  fills: [
+    ['#1ba784', 'M400 300L142 282C122 282 120 318 140 324L362 390Z'],
+    ['#ffc928', 'M165 282L128 182C124 172 116 168 106 169L78 172C68 174 66 182 70 192L122 296Z'],
+    ['#55586a', 'M540 246L540 188L580 188L580 246Z'],
+    ['#2ccaa0', 'M400 300C470 235 650 225 735 290C800 340 822 420 775 462C750 484 720 490 690 490L490 490C410 490 370 440 362 390Z'],
+    ['#eafaff', 'M632 292C715 294 765 340 782 402L632 402Z'],
+    ['#ffc928', 'M455 300L588 300L588 458L455 458Z'], ['#eafaff', 'M480 330L562 330L562 372L480 372Z'],
+  ] },
+];
+
+const CRAYONS = [['red', '#e5322d', '#a81d1a'], ['orange', '#f58a1f', '#b85c06'], ['yellow', '#fbd01f', '#c79a00'], ['green', '#2f9e4a', '#1b6b2f'],
+  ['blue', '#2f7bea', '#1a4fa6'], ['purple', '#7d3cc0', '#532285'], ['pink', '#ee4f92', '#b02763'], ['black', '#2b2731', '#0e0c12']];
+const PARTY = CRAYONS.slice(0, 7).map(c => c[1]);
+let color = CRAYONS[0][1];
+const parts = l => Array.isArray(l) ? { cls: l[0], d: l[1] } : { cls: '', d: l };
+const fillMarkup = p => p.fills.map(([c, d]) => `<path fill="${c}" d="${d}"/>`).join('');
+const cloud = (x, y, s) => `<path transform="translate(${x} ${y}) scale(${s})" fill="#fff" d="M0 0C-50 0-50-62 2-60C10-115 95-120 112-72C165-85 185 0 130 0Z"/>`;
+
+/* ---------- Crayons ---------- */
+$('crayons').innerHTML = CRAYONS.map(([n, c, d]) => `<button class="crayon" data-c="${c}" aria-label="${n} crayon"><svg viewBox="0 0 230 70">
+  <path fill="${c}" d="M4 29L44 12V58L4 41C-1 38-1 32 4 29Z"/><path fill="${d}" opacity=".45" d="M2 37L44 44V58L4 41Z"/>
+  <path fill="${c}" d="M44 5H230V65H44C40 65 38 63 38 59V11C38 7 40 5 44 5Z"/><path fill="${d}" d="M58 5h9v60h-9zM74 5h5v60h-5z"/>
+  <path fill="none" stroke="${d}" stroke-width="5" d="M96 35q9-16 18 0t18 0t18 0t18 0t18 0t18 0t18 0"/>
+  <path fill="#fff" opacity=".38" d="M44 12H230V20H44Z"/><path fill="#000" opacity=".13" d="M38 53H230V65H44C40 65 38 63 38 59Z"/></svg></button>`).join('');
+function pick(c) {
+  const changed = c !== color;
+  color = c;
+  document.querySelectorAll('.crayon').forEach(b => { b.classList.toggle('on', b.dataset.c === c); b.setAttribute('aria-pressed', b.dataset.c === c); });
+  const dot = document.querySelector('#guide circle');
+  if (dot) dot.setAttribute('fill', c);
+  if (changed) pluck(CRAYONS.findIndex(x => x[1] === c) + 3, .25);
+}
+
+/* ---------- Menu ---------- */
+$('tiles').innerHTML = DRAWINGS.map((p, i) =>
+  `<button class="tile" data-i="${i}" aria-label="Draw a ${p.name}" style="background:${p.tile}"><svg viewBox="0 60 1000 640">${fillMarkup(p)}` +
+  p.lines.map(l => `<path fill="none" stroke="#2b2440" stroke-width="16" d="${parts(l).d}"/>`).join('') + '</svg></button>').join('') +
+  `<button class="tile" data-i="-1" aria-label="Surprise picture" style="background:#fff"><svg viewBox="0 0 1000 640"><path fill="none" stroke="#8a3ffc" stroke-width="80" d="M370 205C375 75 625 75 625 215C625 310 500 310 500 415"/><path fill="#e0218a" d="${O(500, 535, 50)}"/><path fill="#ffc928" d="M200 330l28 62 66 8-48 46 12 66-58-32-58 32 12-66-48-46 66-8ZM800 130l28 62 66 8-48 46 12 66-58-32-58 32 12-66-48-46 66-8Z"/></svg></button>`;
+
+document.querySelectorAll('.tile svg').forEach(s => {   // crop each card to its picture
+  const b = s.getBBox(), m = 25;
+  s.setAttribute('viewBox', `${b.x - m} ${b.y - m} ${b.width + 2 * m} ${b.height + 2 * m}`);
+});
+
+/* ---------- Sound: all made on the spot, so there is nothing to download ---------- */
+let ac, bus;
+function wakeAudio() {
+  if (!ac) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try { navigator.audioSession.type = 'playback'; } catch (e) {}
+    ac = new AC();
+    bus = ac.createDynamicsCompressor();
+    bus.connect(ac.destination);
+  }
+  if (ac.state !== 'running') ac.resume().catch(() => {});
+}
+function gain(c, out, t, pts) {
+  const g = c.createGain();
+  g.gain.setValueAtTime(0, t);
+  pts.forEach(([dt, v]) => g.gain.linearRampToValueAtTime(v, t + dt));
+  g.connect(out);
+  return g;
+}
+function filt(c, out, type, q, t, pts) {
+  const f = c.createBiquadFilter();
+  f.type = type; f.Q.value = q;
+  f.frequency.setValueAtTime(pts[0][1], t);
+  pts.slice(1).forEach(([dt, v]) => f.frequency.linearRampToValueAtTime(v, t + dt));
+  f.connect(out);
+  return f;
+}
+function tone(c, out, type, t, dur, pts) {
+  const o = c.createOscillator();
+  o.type = type;
+  o.frequency.setValueAtTime(pts[0][1], t);
+  pts.slice(1).forEach(([dt, v]) => o.frequency.linearRampToValueAtTime(v, t + dt));
+  o.connect(out); o.start(t); o.stop(t + dur);
+}
+function hiss(c, out, t, dur) {
+  const b = c.createBuffer(1, c.sampleRate * dur | 0, c.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const s = c.createBufferSource();
+  s.buffer = b; s.connect(out); s.start(t);
+}
+const SOUNDS = {   // each returns its length in seconds
+  meow(c, out, t) {
+    const env = gain(c, out, t, [[.08, .8], [.45, .9], [.95, 0]]), pitch = [[0, 430], [.22, 690], [.5, 640], [.95, 390]];
+    [[700, 1500, 650, 3, 1], [1700, 2500, 1500, 5, .6]].forEach(([a, b, d, q, v]) => {
+      const g = c.createGain(); g.gain.value = v * 1.6; g.connect(env);
+      tone(c, filt(c, g, 'bandpass', q, t, [[0, a], [.3, b], [.95, d]]), 'sawtooth', t, .95, pitch);
+    });
+    return 1;
+  },
+  woof(c, out, t) {
+    [0, .34].forEach(dt => {
+      const s = t + dt, g = gain(c, out, s, [[.015, 1], [.09, .7], [.2, 0]]);
+      tone(c, filt(c, g, 'lowpass', 3, s, [[0, 1500], [.2, 420]]), 'sawtooth', s, .2, [[0, 230], [.04, 350], [.2, 130]]);
+      const n = c.createGain(); n.gain.value = .5; n.connect(g);
+      hiss(c, filt(c, n, 'bandpass', 1, s, [[0, 1000], [.2, 500]]), s, .2);
+    });
+    return .6;
+  },
+  beep(c, out, t) {
+    [[0, .16], [.26, .36]].forEach(([dt, d]) => {
+      const s = t + dt, g = gain(c, out, s, [[.015, .28], [d - .03, .28], [d, 0]]), f = filt(c, g, 'lowpass', 1, s, [[0, 2400]]);
+      [415, 523].forEach(h => tone(c, f, 'square', s, d, [[0, h]]));
+    });
+    return .7;
+  },
+  vroom(c, out, t) {
+    const g = gain(c, out, t, [[.1, .6], [1.5, .65], [2, 0]]), rev = [[0, 55], [.55, 190], [.62, 105], [1.15, 240], [1.22, 140], [1.6, 270], [2, 120]];
+    const f = filt(c, g, 'lowpass', 4, t, [[0, 500], [.55, 1700], [.62, 800], [1.15, 2100], [1.22, 1000], [1.6, 2500], [2, 500]]);
+    tone(c, f, 'sawtooth', t, 2, rev);
+    tone(c, f, 'square', t, 2, rev.map(([a, b]) => [a, b / 2]));
+    return 2;
+  },
+  honk(c, out, t) {
+    [[0, .35], [.48, .8]].forEach(([dt, d]) => {
+      const s = t + dt, g = gain(c, out, s, [[.04, .26], [d - .08, .26], [d, 0]]), f = filt(c, g, 'lowpass', 1, s, [[0, 1300]]);
+      [185, 233, 277].forEach(h => tone(c, f, 'sawtooth', s, d, [[0, h * .97], [.06, h]]));
+    });
+    return 1.3;
+  },
+  jet(c, out, t) {
+    const g = gain(c, out, t, [[.8, .9], [1.3, .9], [2.4, 0]]);
+    hiss(c, filt(c, g, 'bandpass', .8, t, [[0, 250], [1.1, 1900], [2.4, 260]]), t, 2.4);
+    const w = c.createGain(); w.gain.value = .1; w.connect(g);
+    tone(c, w, 'sine', t, 2.4, [[0, 700], [1.1, 1500], [2.4, 600]]);
+    return 2.4;
+  },
+  chop(c, out, t) {
+    for (let i = 0; i < 20; i++) {
+      const s = t + i * .1, v = Math.min(1, .3 + i * .15, (20 - i) * .2), g = gain(c, out, s, [[.012, v], [.09, 0]]);
+      hiss(c, filt(c, g, 'lowpass', 1, s, [[0, 900], [.09, 250]]), s, .09);
+      tone(c, g, 'triangle', s, .09, [[0, 150], [.09, 65]]);
+    }
+    return 2;
+  },
+};
+const SCALE = [262, 294, 330, 392, 440, 523, 587, 659, 784, 880, 1047, 1175, 1319, 1568];
+function pluck(i, v = .3, dt = 0) {
+  if (!ac || ac.state !== 'running') return;
+  const t = ac.currentTime + dt, f = SCALE[Math.min(i, SCALE.length - 1)];
+  const g = gain(ac, bus, t, [[.01, v], [.12, v * .4], [.5, 0]]);
+  tone(ac, g, 'triangle', t, .5, [[0, f]]);
+}
+
+/* ---------- Drawing ---------- */
+const play = $('play'), paper = $('paper'), pic = $('pic'), fx = $('fx'), pen = fx.getContext('2d');
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const FULL_SWIPE = 380;   // finger travel, in px, that draws a whole line
+const KEEP_GOING = 260;   // if the finger never lifts, this much more travel counts as another swipe
+const START = 12;         // smallest movement that counts as a swipe
+const REACH = 75;         // how close to the dotted line, in px, counts as tracing it
+let cur = -1, lines = [], at = 0, active = null, queued = 0, finished = false, busyUntil = 0, timers = [];
+let fingers = new Map(), bits = [], matrix = null, idle = 0, last = 0, bag = [];
+
+const later = (f, ms) => timers.push(setTimeout(f, ms));
+
+function open(i) {
+  timers.forEach(clearTimeout); timers = [];
+  cur = i;
+  const p = DRAWINGS[i];
+  lines = []; at = 0; active = null; queued = 0; finished = false; idle = 0; busyUntil = 0; fingers.clear(); bits = [];
+  play.classList.remove('done'); $('next').classList.remove('show');
+  paper.style.backgroundColor = '#fff';
+  pic.setAttribute('aria-label', p.name);
+  pic.innerHTML = `<g class="scene">${p.ground ? `<rect x="-3000" y="${p.ground[1]}" width="7000" height="3000" fill="${p.ground[0]}"/>` : ''}${p.clouds ? cloud(20, 90, .9) + cloud(760, 660, 1.1) + cloud(700, 60, .6) + cloud(90, 640, .7) : ''}</g>
+    <g id="art"><g class="fills">${fillMarkup(p)}</g><g class="edge">${p.lines.map(l => `<path class="${parts(l).cls}" d="${parts(l).d}"/>`).join('')}</g><g id="guide"></g>${p.lines.map(l => {
+      const { cls, d } = parts(l);
+      return `<g class="line ${cls}">${d.match(/M[^M]+/g).map(s => `<path d="${s}"/>`).join('')}</g>`;
+    }).join('')}</g>`;
+  $('menu').hidden = true; play.hidden = false;
+  pic.querySelectorAll('.line').forEach(g => {
+    let total = 0;
+    const segs = [...g.children].map(el => {
+      const len = el.getTotalLength(), s = { el, len, from: total };
+      total += len;
+      el.style.strokeDasharray = `${len} ${len + 40}`;
+      el.style.visibility = 'hidden';
+      return s;
+    });
+    lines.push({ segs, total, p: 0 });
+  });
+  $('dots').innerHTML = lines.map(() => '<i></i>').join('');
+  size();
+  guide();
+  pick(color);
+}
+
+function show(line) {
+  const reach = line.p * line.total;
+  let tip = null;
+  for (const s of line.segs) {
+    const n = Math.max(0, Math.min(s.len, reach - s.from));
+    if (n <= 0) continue;
+    s.el.style.visibility = 'visible';
+    if (n >= s.len) s.el.style.strokeDasharray = 'none';
+    else { s.el.style.strokeDashoffset = s.len - n; tip = s.el.getPointAtLength(n); }
+  }
+  return tip;
+}
+
+/* The dotted line: where the next line goes, with a pulsing dot where it starts. */
+let trail = [], handMove = null;
+function guide() {
+  stopHand();
+  const line = lines[at], g = $('guide');
+  trail = [];
+  if (!line) { g.innerHTML = ''; return; }
+  const a = line.segs[0].el.getPointAtLength(0);
+  g.innerHTML = line.segs.map(s => `<path d="${s.el.getAttribute('d')}"/>`).join('') + `<circle cx="${a.x}" cy="${a.y}" r="15" fill="${color}"/>`;
+  measure();
+}
+function measure() {   // the same line as points on the screen, so a finger can be matched to it
+  const line = lines[at];
+  trail = [];
+  if (!line || !matrix) return;
+  line.segs.forEach((s, k) => {
+    const n = Math.max(6, Math.ceil(s.len / 14));
+    for (let i = 0; i <= n; i++) {
+      const q = s.el.getPointAtLength(s.len * i / n);
+      trail.push({ x: q.x * matrix.a + matrix.e, y: q.y * matrix.d + matrix.f, p: (s.from + s.len * i / n) / line.total, k });
+    }
+  });
+}
+function trace(x, y) {   // finger on the dotted line? then the crayon line goes exactly as far as the finger
+  let best = null, near = REACH;
+  for (const q of trail) {
+    if (q.p < active.p - .02 || q.p > active.p + .3) continue;
+    const d = Math.hypot(q.x - x, q.y - y);
+    if (d < near) { near = d; best = q; }
+  }
+  if (best) active.p = Math.max(active.p, best.p);
+  return !!best;
+}
+function showHand() {
+  if (handMove || !trail.length) return;
+  const h = $('hand'), w = h.getBoundingClientRect().width, pts = trail.filter(q => q.k === 0);
+  const put = (q, o) => ({ opacity: o, transform: `translate(${q.x - w * .47}px,${q.y - w * .04}px)` });
+  const end = pts[pts.length - 1];
+  handMove = h.animate([put(pts[0], 0), put(pts[0], .95), ...pts.map(q => put(q, .95)), put(end, 0)], { duration: 1400 + pts.length * 45, iterations: Infinity });
+}
+function stopHand() { if (handMove) { handMove.cancel(); handMove = null; } }
+
+function begin() {
+  if (at >= lines.length) return;
+  active = lines[at];
+  active.color = color;
+  active.segs.forEach(s => { s.el.style.stroke = color; });
+  stopHand();
+  pluck(at);
+}
+function endLine() {
+  const dot = $('dots').children[at];
+  dot.classList.add('on'); dot.style.backgroundColor = active.color;
+  at++; active = null;
+  guide();
+  pluck(at + 1, .22);
+  if (at >= lines.length) { finished = true; queued = 0; later(finale, 350); }
+  else if (queued) { queued--; begin(); }
+}
+function swipe() {
+  if (finished) return;
+  if (active) queued = Math.min(1, queued + 1); else begin();
+}
+
+function finale() {
+  const p = DRAWINGS[cur];
+  play.classList.add('done');
+  paper.style.backgroundColor = p.sky;
+  [4, 6, 8, 10].forEach((n, i) => pluck(n, .25, i * .09));
+  later(perform, 450);
+  if (!calm) for (let i = 0; i < 70; i++) {
+    const a = Math.random() * 6.28, v = 200 + Math.random() * 600;
+    bits.push({ x: innerWidth * .44, y: innerHeight * .5, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 200, g: 700, r: 6 + Math.random() * 9, life: 1.6, c: PARTY[i % 7] });
+  }
+  later(() => $('next').classList.add('show'), 2200);
+}
+const MOVES = {
+  wiggle: [[0, 0, 0], [0, 0, -7], [0, 0, 7], [0, -20, -6], [0, 0, 6], [0, -12, -3], [0, 0, 0]],
+  rumble: [[0, 0, 0], [-8, -4, -1.5], [8, 0, 1.5], [-6, -22, -4], [8, 0, 3], [-4, -5, -1], [0, 0, 0]],
+  zoom: [[0, 0, 0], [-45, 0, -3], [-50, -4, -4], [60, 0, 1], [40, -6, -2], [15, 0, 1], [0, 0, 0]],
+  fly: [[0, 0, 0], [10, -30, -5], [25, -10, 5], [40, -45, -6], [20, -10, 4], [8, -15, -2], [0, 0, 0]],
+};
+function perform() {   // the wiggle and the sound; touching the finished picture plays it again
+  const now = performance.now();
+  if (now < busyUntil) return;
+  const p = DRAWINGS[cur];
+  let dur = 1.2;
+  wakeAudio();
+  if (ac) dur = Math.max(dur, SOUNDS[p.sound](ac, bus, ac.currentTime + .03));
+  busyUntil = now + dur * 1000 + 100;
+  const k = calm ? .3 : 1;
+  $('art').animate(MOVES[p.move].map(([x, y, r]) => ({ transform: `translate(${x * k}px,${y * k}px) rotate(${r * k}deg)` })), { duration: dur * 1000, easing: 'ease-in-out' });
+}
+
+/* ---------- Fingers: any finger, anywhere, any direction ---------- */
+play.addEventListener('pointerdown', e => {
+  fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, far: 0, need: START, moved: false });
+  idle = 0;
+  stopHand();
+  const crayon = e.target.closest('.crayon');
+  if (crayon) { pick(crayon.dataset.c); fingers.get(e.pointerId).need = 110; }   // a wobbly press on a crayon isn't a swipe
+  sparkle(e.clientX, e.clientY, 4);
+  if (play.classList.contains('done') && !e.target.closest('button')) perform();
+});
+window.addEventListener('pointermove', e => {
+  const f = fingers.get(e.pointerId);
+  if (!f) return;
+  const d = Math.hypot(e.clientX - f.x, e.clientY - f.y);
+  f.x = e.clientX; f.y = e.clientY; f.far += d; idle = 0;
+  if (Math.hypot(f.x - f.sx, f.y - f.sy) > 30) f.moved = true;
+  sparkle(f.x, f.y, 1);
+  if (f.far >= f.need) {
+    if (f.need < KEEP_GOING || !active) { f.need = Infinity; swipe(); }
+  }
+  if (active) { f.on = trace(f.x, f.y); if (!f.on) active.p += d / FULL_SWIPE; }
+  else if (f.need === Infinity) { f.far = 0; f.need = KEEP_GOING; }
+});
+let dragged = false;
+const lift = e => { const f = fingers.get(e.pointerId); if (f) dragged = f.moved; fingers.delete(e.pointerId); wakeAudio(); };
+window.addEventListener('pointerup', lift);
+window.addEventListener('pointercancel', lift);
+
+function sparkle(x, y, n) {
+  if (bits.length > 160) return;
+  for (let i = 0; i < n; i++) bits.push({ x: x + Math.random() * 16 - 8, y: y + Math.random() * 16 - 8, vx: Math.random() * 60 - 30, vy: Math.random() * 60 - 30, g: 0, r: 5 + Math.random() * 7, life: .7, c: color });
+}
+
+/* ---------- Frame loop ---------- */
+let dirty = false;
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000 || 0);
+  last = now;
+  requestAnimationFrame(frame);
+  if (play.hidden) return;
+  if (active) {
+    // Her movement pulls the line along; it also creeps by itself, and finishes quickly once she lifts, so it never gets stuck.
+    active.p += dt / (queued ? .2 : !fingers.size ? .55 : [...fingers.values()].some(f => f.on) ? 9 : 2.4);
+    if (active.p > 1) active.p = 1;
+    const tip = show(active);
+    if (tip && matrix && bits.length < 160) {
+      const q = tip.matrixTransform ? tip.matrixTransform(matrix) : tip;
+      bits.push({ x: q.x, y: q.y, vx: Math.random() * 160 - 80, vy: Math.random() * 160 - 80, g: 0, r: 4 + Math.random() * 7, life: .45, c: '#ffc928' });
+    }
+    if (active.p >= 1) endLine();
+  } else if (!finished && !fingers.size) {
+    idle += dt;
+    if (idle > 3) showHand();
+  }
+  if (bits.length || dirty) {
+    pen.clearRect(0, 0, fx.width, fx.height);
+    dirty = bits.length > 0;
+    bits = bits.filter(b => (b.life -= dt) > 0);
+    for (const b of bits) {
+      b.vy += b.g * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+      const r = b.r * Math.min(1, b.life * 2.5);
+      pen.fillStyle = b.c;
+      pen.beginPath();   // four-point star
+      pen.moveTo(b.x, b.y - r * 1.7);
+      pen.quadraticCurveTo(b.x, b.y, b.x + r * 1.7, b.y); pen.quadraticCurveTo(b.x, b.y, b.x, b.y + r * 1.7);
+      pen.quadraticCurveTo(b.x, b.y, b.x - r * 1.7, b.y); pen.quadraticCurveTo(b.x, b.y, b.x, b.y - r * 1.7);
+      pen.fill();
+    }
+  }
+}
+function size() {
+  fx.width = innerWidth; fx.height = innerHeight;
+  matrix = pic.getScreenCTM();
+  if (lines.length) { stopHand(); measure(); }
+}
+window.addEventListener('resize', size);
+requestAnimationFrame(frame);
+
+/* ---------- Buttons ---------- */
+function surprise() {
+  if (!bag.length) bag = DRAWINGS.map((_, i) => i).sort(() => Math.random() - .5);
+  let i = bag.pop();
+  if (i === cur && bag.length) { bag.unshift(i); i = bag.pop(); }
+  return i;
+}
+$('tiles').addEventListener('click', e => {
+  const b = e.target.closest('.tile');
+  if (!b) return;
+  wakeAudio();
+  open(+b.dataset.i < 0 ? surprise() : +b.dataset.i);
+});
+$('crayons').addEventListener('click', e => { const b = e.target.closest('.crayon'); if (b) pick(b.dataset.c); });
+// A swipe that happens to start on a button is still a swipe, not a press.
+$('home').addEventListener('click', () => {
+  if (dragged) return;
+  timers.forEach(clearTimeout); timers = [];
+  play.hidden = true; $('menu').hidden = false; active = null; stopHand(); fingers.clear();
+});
+$('next').addEventListener('click', () => { if (!dragged) open((cur + 1) % DRAWINGS.length); });
+
+/* ---------- Keep the iPad from scrolling, zooming or popping up menus ---------- */
+document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+['gesturestart', 'contextmenu', 'dblclick', 'selectstart'].forEach(n => document.addEventListener(n, e => e.preventDefault()));
+document.addEventListener('touchend', wakeAudio);
+
+/* Once hosted on its own web address, keep a copy on the iPad so it opens without Wi-Fi. */
+if ('serviceWorker' in navigator && location.protocol === 'https:' && self === top) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
