@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Magic Sketch</title>
-<meta name="claude:search" content="Magic Sketch, a children's touch drawing game for iPad. Pick a cat, dog, car, sports car, dump truck, airplane or helicopter; a dotted line shows where the next line goes and each swipe draws it in the chosen crayon color. The finished picture colors itself in, wiggles and makes its sound. Bright yellow picture menu; white paper in a blue frame with eight crayons down the right side.">
+<meta name="claude:search" content="Magic Sketch, a children's touch drawing game for iPad. Pick a cat, dog, Pip the mouse, Poppy the mouse, car, sports car, dump truck, airplane or helicopter; a dotted line shows where the next line goes and each swipe near it draws it in the chosen crayon color. The finished picture colors itself in, wiggles and makes its sound. Bright yellow picture menu; white paper in a blue frame with eight crayons down the right side.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Magic Sketch">
@@ -21,8 +21,8 @@ button:focus-visible{outline:6px solid var(--ink);outline-offset:3px}
 
 #menu{position:absolute;inset:0;display:flex;flex-direction:column;padding:2.5vmin 3vmin 6vmin;gap:2vmin}
 h1{margin:0;text-align:center;font-size:clamp(32px,6.5vmin,52px);line-height:1.05;font-weight:800}
-#tiles{flex:1;min-height:0;display:grid;gap:2.4vmin;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
-@media(orientation:portrait){#tiles{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}}
+#tiles{flex:1;min-height:0;display:grid;gap:2.4vmin;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+@media(orientation:portrait){#tiles{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr))}}
 .tile{border-radius:4vmin;overflow:hidden;box-shadow:0 1vmin 0 rgba(43,36,64,.22);transition:transform .12s}
 .tile:active{transform:translateY(.7vmin) scale(.98)}
 .tile svg{width:100%;height:100%;display:block;padding:5%}
@@ -150,6 +150,64 @@ const DRAWINGS = [
     ['#2b2440', O(292, 218, 14, 18) + 'M158 274C150 246 196 232 208 252C214 274 170 292 158 274Z'],
     ['#fff', O(287, 211, 5)],
     ['#ffc928', O(402, 390, 18)],
+  ] },
+
+{ name: 'mouse named Pip', tile: '#4fc3a1', sky: '#fff0c2', ground: ['#a9d98a', 610], sound: 'squeak', move: 'wiggle',
+  lines: [
+    'M232 462C268 398 330 350 402 338C500 268 640 275 712 372C768 448 772 540 735 600',
+    'M232 462C216 492 240 512 272 514C318 520 362 518 398 504',
+    'M392 344C338 270 352 184 428 168C506 188 520 284 462 340M414 318C388 268 398 226 430 214C462 230 466 280 442 318',
+    O(338, 418, 13, 17) + O(234, 462, 17, 14),
+    'M288 462L190 438M288 476L186 490',
+    'M426 338C462 392 455 462 398 504L432 528C500 478 508 390 474 318',
+    'M470 490C520 500 530 540 508 572L486 556L470 580L450 560C462 540 462 520 446 516',
+    'M412 516C402 550 398 575 396 590C372 586 350 594 350 610L434 610L446 560',
+    'M572 598C536 520 572 440 648 446C724 454 752 540 735 600M572 598C540 580 508 590 506 610L700 610C716 610 728 606 735 600',
+    'M750 552C820 590 880 540 852 478C826 424 846 376 896 382',
+    'M128 610L128 562L262 532C286 546 294 566 294 582L294 610ZM128 562L294 582',
+    O(178, 590, 11) + O(238, 594, 9),
+  ],
+  fills: [
+    ['#e8a58c', 'M745 545C820 590 880 540 852 478C826 424 846 376 896 382C856 386 838 424 864 474C896 548 820 608 742 566Z'],
+    ['#8a6f5c', 'M412 516C402 550 398 575 396 590C372 586 350 594 350 610L434 610L450 520Z'],
+    ['#a98972', 'M232 462C268 398 330 350 402 338C500 268 640 275 712 372C768 448 772 540 735 600C728 606 716 610 700 610L434 610L412 516L398 504C362 518 318 520 272 514C240 512 216 492 232 462Z'],
+    ['#bd9d85', 'M572 598C536 520 572 440 648 446C724 454 752 540 735 600C728 606 716 610 700 610L506 610C508 590 540 580 572 598Z'],
+    ['#a98972', 'M392 344C338 270 352 184 428 168C506 188 520 284 462 340Z'],
+    ['#f3b9a4', 'M414 318C388 268 398 226 430 214C462 230 466 280 442 318Z'],
+    ['#2f7fe0', 'M426 338C462 392 455 462 398 504L432 528C500 478 508 390 474 318ZM470 490C520 500 530 540 508 572L486 556L470 580L450 560C462 540 462 520 446 516Z'],
+    ['#2b2440', O(338, 418, 13, 17)], ['#fff', O(334, 411, 5)], ['#e0708a', O(234, 462, 17, 14)],
+    ['#ffd23f', 'M128 610L128 562L262 532C286 546 294 566 294 582L294 610Z'],
+    ['#eda91c', O(178, 590, 11) + O(238, 594, 9)],
+  ] },
+
+{ name: 'mouse named Poppy', tile: '#ffd9a0', sky: '#d9f2ff', ground: ['#8fd07a', 600], sound: 'squeak', move: 'wiggle',
+  lines: [
+    'M460 160C390 170 340 232 354 296C368 350 418 392 460 392C502 392 552 350 566 296C580 232 530 170 460 160Z',
+    'M390 190C340 118 262 92 206 122C206 186 266 244 352 256',
+    'M530 190C580 118 658 92 714 122C714 186 654 244 568 256',
+    O(420, 262, 14, 19) + O(500, 262, 14, 19),
+    'M432 292L488 292L460 320ZM432 330L488 330L488 366L432 366ZM460 330L460 366',
+    'M396 318L300 306M398 334L304 350M524 318L620 306M522 334L616 350',
+    'M400 372C340 430 318 520 326 596L594 596C602 520 580 430 520 372',
+    'M344 456C420 478 500 478 576 456M328 526C420 550 500 550 592 526',
+    'M326 612C326 584 432 584 432 612ZM488 612C488 584 594 584 594 612Z',
+    'M328 570C250 596 176 566 186 500C196 450 252 456 246 500',
+    'M560 420C620 462 668 462 706 436M738 596L738 306M738 520C770 474 810 470 832 482C822 520 786 540 738 540',
+    [0, 1, 2, 3, 4, 5].map(i => O(+(738 + 46 * Math.cos(i * Math.PI / 3)).toFixed(1), +(246 + 46 * Math.sin(i * Math.PI / 3)).toFixed(1), 25)).join('') + O(738, 246, 24),
+  ],
+  fills: [
+    ['#4caf50', 'M732 306L744 306L744 596L732 596ZM738 520C770 474 810 470 832 482C822 520 786 540 738 540Z'],
+    ['#b9a3e3', 'M390 190C340 118 262 92 206 122C206 186 266 244 352 256ZM530 190C580 118 658 92 714 122C714 186 654 244 568 256Z'],
+    ['#ffd0dc', 'M372 196C326 146 276 126 232 138C240 186 290 224 350 234ZM548 196C594 146 644 126 688 138C680 186 630 224 570 234Z'],
+    ['#22a39f', 'M400 372C340 430 318 520 326 596L594 596C602 520 580 430 520 372Z'],
+    ['#fff4d6', 'M344 456C420 478 500 478 576 456C586 480 590 504 592 526C500 550 420 550 328 526C330 502 336 478 344 456Z'],
+    ['#b9a3e3', 'M326 612C326 584 432 584 432 612ZM488 612C488 584 594 584 594 612Z'],
+    ['#b9a3e3', 'M460 160C390 170 340 232 354 296C368 350 418 392 460 392C502 392 552 350 566 296C580 232 530 170 460 160Z'],
+    ['#efe7ff', O(460, 338, 56, 44)],
+    ['#2b2440', O(420, 262, 14, 19) + O(500, 262, 14, 19)], ['#fff', O(425, 254, 5) + O(505, 254, 5)],
+    ['#e0708a', 'M432 292L488 292L460 320Z'], ['#fff', 'M432 330L488 330L488 366L432 366Z'],
+    ['#ff7a4d', [0, 1, 2, 3, 4, 5].map(i => O(+(738 + 46 * Math.cos(i * Math.PI / 3)).toFixed(1), +(246 + 46 * Math.sin(i * Math.PI / 3)).toFixed(1), 25)).join('')],
+    ['#ffd23f', O(738, 246, 26)],
   ] },
 
 { name: 'car', tile: '#5aa9ff', sky: '#bfe6ff', ground: ['#8b8f9c', 600], sound: 'beep', move: 'rumble',
@@ -361,6 +419,13 @@ const SOUNDS = {   // each returns its length in seconds
     });
     return .6;
   },
+  squeak(c, out, t) {
+    [0, .2, .46].forEach((dt, i) => {
+      const s = t + dt, d = i === 2 ? .3 : .14, g = gain(c, out, s, [[.02, .32], [d * .6, .28], [d, 0]]);
+      tone(c, g, 'triangle', s, d, [[0, 1250], [d * .4, 2050], [d, 1500]]);
+    });
+    return .8;
+  },
   beep(c, out, t) {
     [[0, .16], [.26, .36]].forEach(([dt, d]) => {
       const s = t + dt, g = gain(c, out, s, [[.015, .28], [d - .03, .28], [d, 0]]), f = filt(c, g, 'lowpass', 1, s, [[0, 2400]]);
@@ -412,6 +477,7 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const FULL_SWIPE = 380;   // finger travel, in px, that draws a whole line
 const KEEP_GOING = 260;   // if the finger never lifts, this much more travel counts as another swipe
 const START = 12;         // smallest movement that counts as a swipe
+const NEAR = 132;         // a touch this close to the dotted line, in px, counts at all: one inch on a full-size iPad
 const REACH = 75;         // how close to the dotted line, in px, counts as tracing it
 let cur = -1, lines = [], at = 0, active = null, queued = 0, finished = false, busyUntil = 0, timers = [];
 let fingers = new Map(), bits = [], matrix = null, idle = 0, last = 0, bag = [];
@@ -441,7 +507,7 @@ function open(i) {
       el.style.visibility = 'hidden';
       return s;
     });
-    lines.push({ segs, total, p: 0 });
+    lines.push({ segs, total, p: 0, trail: [] });
   });
   $('dots').innerHTML = lines.map(() => '<i></i>').join('');
   size();
@@ -463,31 +529,30 @@ function show(line) {
 }
 
 /* The dotted line: where the next line goes, with a pulsing dot where it starts. */
-let trail = [], handMove = null;
+let handMove = null;
 function guide() {
   stopHand();
   const line = lines[at], g = $('guide');
-  trail = [];
   if (!line) { g.innerHTML = ''; return; }
   const a = line.segs[0].el.getPointAtLength(0);
   g.innerHTML = line.segs.map(s => `<path d="${s.el.getAttribute('d')}"/>`).join('') + `<circle cx="${a.x}" cy="${a.y}" r="15" fill="${color}"/>`;
-  measure();
 }
-function measure() {   // the same line as points on the screen, so a finger can be matched to it
-  const line = lines[at];
-  trail = [];
-  if (!line || !matrix) return;
-  line.segs.forEach((s, k) => {
-    const n = Math.max(6, Math.ceil(s.len / 14));
-    for (let i = 0; i <= n; i++) {
-      const q = s.el.getPointAtLength(s.len * i / n);
-      trail.push({ x: q.x * matrix.a + matrix.e, y: q.y * matrix.d + matrix.f, p: (s.from + s.len * i / n) / line.total, k });
-    }
-  });
+function measure() {   // every line as points on the screen, so a finger can be matched to it
+  if (matrix) for (const line of lines) {
+    line.trail = [];
+    line.segs.forEach((s, k) => {
+      const n = Math.max(6, Math.ceil(s.len / 14));
+      for (let i = 0; i <= n; i++) {
+        const q = s.el.getPointAtLength(s.len * i / n);
+        line.trail.push({ x: q.x * matrix.a + matrix.e, y: q.y * matrix.d + matrix.f, p: (s.from + s.len * i / n) / line.total, k });
+      }
+    });
+  }
 }
+const isNear = (line, x, y) => !!line && line.trail.some(q => Math.hypot(q.x - x, q.y - y) < NEAR);
 function trace(x, y) {   // finger on the dotted line? then the crayon line goes exactly as far as the finger
   let best = null, near = REACH;
-  for (const q of trail) {
+  for (const q of active.trail) {
     if (q.p < active.p - .02 || q.p > active.p + .3) continue;
     const d = Math.hypot(q.x - x, q.y - y);
     if (d < near) { near = d; best = q; }
@@ -496,8 +561,8 @@ function trace(x, y) {   // finger on the dotted line? then the crayon line goes
   return !!best;
 }
 function showHand() {
-  if (handMove || !trail.length) return;
-  const h = $('hand'), w = h.getBoundingClientRect().width, pts = trail.filter(q => q.k === 0);
+  if (handMove || !lines[at]) return;
+  const h = $('hand'), w = h.getBoundingClientRect().width, pts = lines[at].trail.filter(q => q.k === 0);
   const put = (q, o) => ({ opacity: o, transform: `translate(${q.x - w * .47}px,${q.y - w * .04}px)` });
   const end = pts[pts.length - 1];
   handMove = h.animate([put(pts[0], 0), put(pts[0], .95), ...pts.map(q => put(q, .95)), put(end, 0)], { duration: 1400 + pts.length * 45, iterations: Infinity });
@@ -556,11 +621,10 @@ function perform() {   // the wiggle and the sound; touching the finished pictur
   $('art').animate(MOVES[p.move].map(([x, y, r]) => ({ transform: `translate(${x * k}px,${y * k}px) rotate(${r * k}deg)` })), { duration: dur * 1000, easing: 'ease-in-out' });
 }
 
-/* ---------- Fingers: any finger, anywhere, any direction ---------- */
+/* ---------- Fingers: any finger, any direction, within an inch or so of the dotted line ---------- */
 play.addEventListener('pointerdown', e => {
   fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, far: 0, need: START, moved: false });
-  idle = 0;
-  stopHand();
+  if (isNear(lines[at], e.clientX, e.clientY)) { idle = 0; stopHand(); }
   const crayon = e.target.closest('.crayon');
   if (crayon) { pick(crayon.dataset.c); fingers.get(e.pointerId).need = 110; }   // a wobbly press on a crayon isn't a swipe
   sparkle(e.clientX, e.clientY, 4);
@@ -570,13 +634,18 @@ window.addEventListener('pointermove', e => {
   const f = fingers.get(e.pointerId);
   if (!f) return;
   const d = Math.hypot(e.clientX - f.x, e.clientY - f.y);
-  f.x = e.clientX; f.y = e.clientY; f.far += d; idle = 0;
+  f.x = e.clientX; f.y = e.clientY;
   if (Math.hypot(f.x - f.sx, f.y - f.sy) > 30) f.moved = true;
-  sparkle(f.x, f.y, 1);
-  if (f.far >= f.need) {
+  // Travel only counts beside the line it would draw: the dotted one, or the one after it while a line is still finishing.
+  const counts = isNear(lines[active ? at + 1 : at], f.x, f.y), drawing = active && isNear(active, f.x, f.y);
+  if (counts || drawing) { idle = 0; stopHand(); }
+  else if (!finished && f.moved) idle = Math.max(idle, 2.2);   // too far away: bring the hand out soon to show her where
+  if (counts || drawing || finished) sparkle(f.x, f.y, 1);
+  if (counts) f.far += d;
+  if (counts && f.far >= f.need) {
     if (f.need < KEEP_GOING || !active) { f.need = Infinity; swipe(); }
   }
-  if (active) { f.on = trace(f.x, f.y); if (!f.on) active.p += d / FULL_SWIPE; }
+  if (active) { f.on = trace(f.x, f.y); if (!f.on && f.need === Infinity && isNear(active, f.x, f.y)) active.p += d / FULL_SWIPE; }
   else if (f.need === Infinity) { f.far = 0; f.need = KEEP_GOING; }
 });
 let dragged = false;
@@ -598,7 +667,8 @@ function frame(now) {
   if (play.hidden) return;
   if (active) {
     // Her movement pulls the line along; it also creeps by itself, and finishes quickly once she lifts, so it never gets stuck.
-    active.p += dt / (queued ? .2 : !fingers.size ? .55 : [...fingers.values()].some(f => f.on) ? 9 : 2.4);
+    const pulling = [...fingers.values()].filter(f => f.need === Infinity);   // a hand resting on the glass isn't pulling
+    active.p += dt / (queued ? .2 : !pulling.length ? .55 : pulling.some(f => f.on) ? 9 : 2.4);
     if (active.p > 1) active.p = 1;
     const tip = show(active);
     if (tip && matrix && bits.length < 160) {
@@ -606,7 +676,7 @@ function frame(now) {
       bits.push({ x: q.x, y: q.y, vx: Math.random() * 160 - 80, vy: Math.random() * 160 - 80, g: 0, r: 4 + Math.random() * 7, life: .45, c: '#ffc928' });
     }
     if (active.p >= 1) endLine();
-  } else if (!finished && !fingers.size) {
+  } else if (!finished) {
     idle += dt;
     if (idle > 3) showHand();
   }
