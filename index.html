@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Magic Sketch</title>
-<meta name="claude:search" content="Magic Sketch, a children's touch drawing game for iPad. Pick a cat, dog, fox, bunny, bear, duck, Bubbles the baby shark, car, dump truck, school bus, airplane, helicopter or soccer ball; a dotted line shows where the next line goes, and tracing along it fills it in with the chosen crayon color. The finished picture colors itself in, wiggles and makes its sound. Bright yellow picture menu; white paper in a blue frame with eight crayons down the right side.">
+<meta name="claude:search" content="Magic Sketch, a children's touch drawing game for iPad. Pick a cat, dog, fox, bunny, bear, duck, Bubbles the baby shark, car, dump truck, school bus, airplane, helicopter or soccer ball; a dotted line shows where the next line goes, and drawing along it fills it in with the chosen crayon color. Easy mode accepts any swipe near the line; hard mode needs real tracing. The finished picture colors itself in, wiggles and makes its sound. Bright yellow picture menu; white paper in a blue frame with eight crayons down the right side.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Magic Sketch">
@@ -20,7 +20,9 @@ button{font:inherit;color:inherit;border:0;padding:0;cursor:pointer;touch-action
 button:focus-visible{outline:6px solid var(--ink);outline-offset:3px}
 
 #menu{position:absolute;inset:0;display:flex;flex-direction:column;padding:2.5vmin 3vmin 6vmin;gap:2vmin}
-h1{margin:0;text-align:center;font-size:clamp(32px,6.5vmin,52px);line-height:1.05;font-weight:800}
+header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+header .mode{grid-column:3;justify-self:end}
+h1{grid-column:2;margin:0;text-align:center;font-size:clamp(32px,6.5vmin,52px);line-height:1.05;font-weight:800}
 #tiles{flex:1;min-height:0;display:grid;gap:2.4vmin;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}
 .tile:last-child{grid-column:span 2}
 @media(orientation:portrait){#tiles{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr))}}
@@ -50,14 +52,20 @@ path{stroke-linecap:round;stroke-linejoin:round}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes rotor{to{transform:scaleX(.25)}}
 #fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#dots{position:absolute;top:4.5vmin;left:50%;transform:translateX(-50%);display:flex;gap:1.3vmin;pointer-events:none}
-#dots i{width:2.6vmin;height:2.6vmin;border-radius:50%;background:#e4e1ea;transition:transform .3s,background-color .3s}
+#bar{position:absolute;top:2.5vmin;left:2.5vmin;right:2.5vmin;display:flex;align-items:flex-start;gap:2vmin}
+#mid{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1.6vmin}
+.mode{display:flex;padding:.6vmin;border-radius:99px;background:#e9e5f1}
+.mode button{min-width:11vmin;height:6.6vmin;min-height:44px;padding:0 1.6vmin;border-radius:99px;background:none;font-size:clamp(18px,3.1vmin,26px);font-weight:800;color:#6b6380}
+.mode button[aria-pressed=true]{color:#fff;background:#1b8a4a}
+.mode [data-mode=hard][aria-pressed=true]{background:#7d3cc0}
+#dots{width:100%;display:flex;justify-content:center;gap:1.1vmin;pointer-events:none}
+#dots i{flex:0 1 2.6vmin;aspect-ratio:1;border-radius:50%;background:#e4e1ea;transition:transform .3s,background-color .3s}
 #dots i.on{transform:scale(1.25)}
 .done #dots{opacity:0;transition:opacity .4s}
-.big{position:absolute;top:2.5vmin;width:13vmin;height:13vmin;min-width:72px;min-height:72px;border-radius:50%;background:var(--sun);box-shadow:0 .8vmin 0 rgba(43,36,64,.22);display:grid;place-items:center}
+.big{flex:none;width:13vmin;height:13vmin;min-width:72px;min-height:72px;border-radius:50%;background:var(--sun);box-shadow:0 .8vmin 0 rgba(43,36,64,.22);display:grid;place-items:center}
 .big svg{width:56%;height:56%}
-#home{left:2.5vmin}
-#next{right:2.5vmin;background:#1f9d55;opacity:0;transform:scale(0);pointer-events:none;visibility:hidden}
+#again{background:#ff9d3c}
+#next{background:#1f9d55;opacity:0;transform:scale(0);pointer-events:none;visibility:hidden}
 #next.show{opacity:1;transform:none;pointer-events:auto;visibility:visible;transition:transform .45s cubic-bezier(.3,1.7,.5,1)}
 #hand{position:absolute;left:0;top:0;width:15vmin;pointer-events:none;opacity:0}
 @media(prefers-reduced-motion:reduce){.done .spin,.done .rotor,#guide circle{animation:none}}
@@ -65,16 +73,19 @@ path{stroke-linecap:round;stroke-linejoin:round}
 </head>
 <body>
 <main id="menu">
-  <h1>Magic Sketch</h1>
+  <header><h1>Magic Sketch</h1><div class="mode" role="group" aria-label="How hard"><button data-mode="easy">Easy</button><button data-mode="hard">Hard</button></div></header>
   <div id="tiles"></div>
 </main>
 
 <section id="play" hidden aria-label="Drawing page">
   <div id="paper">
     <svg id="pic" viewBox="0 0 1000 700" role="img"></svg>
-    <div id="dots"></div>
+    <div id="bar">
     <button class="big" id="home" aria-label="Back to pictures"><svg viewBox="0 0 60 60" fill="#2b2440"><rect x="4" y="4" width="23" height="23" rx="6"/><rect x="33" y="4" width="23" height="23" rx="6"/><rect x="4" y="33" width="23" height="23" rx="6"/><rect x="33" y="33" width="23" height="23" rx="6"/></svg></button>
+    <button class="big" id="again" aria-label="Start this picture again"><svg viewBox="0 0 60 60" fill="none" stroke="#2b2440" stroke-width="9"><path d="M47 18A21 21 0 1 0 51 33"/><path d="M49 4V19H34"/></svg></button>
+    <div id="mid"><div class="mode" role="group" aria-label="How hard"><button data-mode="easy">Easy</button><button data-mode="hard">Hard</button></div><div id="dots"></div></div>
     <button class="big" id="next" aria-label="Next picture"><svg viewBox="0 0 60 60"><path d="M8 30H50M32 12L50 30L32 48" fill="none" stroke="#fff" stroke-width="10"/></svg></button>
+    </div>
   </div>
   <div id="crayons" role="group" aria-label="Crayons"></div>
   <svg id="hand" viewBox="0 0 100 120" aria-hidden="true"><path d="M38 62V18c0-13 18-13 18 0v30c3-6 15-5 16 3 4-5 14-3 14 5 5-3 12 0 12 8v18c0 22-12 34-32 34-16 0-24-7-32-20L16 74c-7-11 7-20 14-11z" fill="#fff" stroke="#2b2440" stroke-width="6"/></svg>
@@ -598,7 +609,7 @@ function pluck(i, v = .3, dt = 0) {
 /* ---------- Drawing ---------- */
 const play = $('play'), paper = $('paper'), pic = $('pic'), fx = $('fx'), pen = fx.getContext('2d');
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-/* A line is a row of small cells. A cell fills in when a finger moves over it, roughly along the line. Nothing fills by itself.
+/* Hard mode. A line is a row of small cells. A cell fills in when a finger moves over it, roughly along the line. Nothing fills by itself.
    To make tracing easier or harder, change these. An inch on a full-size iPad is 132 px. */
 const REACH = 53;         // how far off the dotted line, in px, a finger can be and still fill it
 const ENOUGH = .75;       // how much of a line has to be traced before the rest finishes by itself
@@ -607,6 +618,12 @@ const START = 24;         // finger travel, in px, before a touch counts at all,
 const LEAN = .7;          // how closely the finger's direction must follow the line: 0 = any direction, 1 = exactly
 const DRIFT = 120;        // scribbling off the line costs up to this many px of tracing before ink flows again; lifting clears it
 const TIRED = 3;          // after moving this many times the line's length nearby without finishing it, REACH grows by half
+/* Easy mode. Any swipe near the dotted line draws it: the ink follows the finger, and the rest of the line finishes by itself. */
+const EASY_NEAR = 132;    // how close to the dotted line, in px, a swipe has to be: one inch
+const EASY_REACH = 75;    // this close, the ink goes exactly as far as the finger
+const EASY_SWIPE = 380;   // otherwise, finger travel that pulls out a whole line
+const EASY_NEXT = 260;    // if the finger never lifts, this much more travel starts the next line
+let mode = 'hard', queued = false;
 let cur = -1, lines = [], at = 0, finishing = false, finished = false, busyUntil = 0, timers = [];
 let fingers = new Map(), bits = [], matrix = null, idle = 0, last = 0, bag = [];
 
@@ -616,7 +633,7 @@ function open(i) {
   timers.forEach(clearTimeout); timers = [];
   cur = i;
   const p = DRAWINGS[i];
-  lines = []; at = 0; finishing = false; finished = false; idle = 0; busyUntil = 0; fingers.clear(); bits = [];
+  lines = []; at = 0; finishing = false; queued = false; finished = false; idle = 0; busyUntil = 0; fingers.clear(); bits = [];
   play.classList.remove('done'); $('next').classList.remove('show');
   paper.style.backgroundColor = '#fff';
   pic.setAttribute('aria-label', p.name);
@@ -634,7 +651,7 @@ function open(i) {
       el.style.visibility = 'hidden';
       return s;
     });
-    lines.push({ segs, total, trail: [], begun: false, bank: 0, effort: 0 });
+    lines.push({ segs, total, trail: [], begun: false, bank: 0, effort: 0, grow: 0 });
   });
   $('dots').innerHTML = lines.map(() => '<i></i>').join('');
   size();
@@ -721,6 +738,33 @@ function trace(x, y, d, hx, hy) {
   }
   return true;
 }
+function begin() {   // easy mode: this line now draws itself, helped along by the finger
+  const line = lines[at];
+  finishing = line.begun = true;
+  line.color = color;
+  line.segs.forEach(s => { s.el.style.stroke = color; });
+  stopHand();
+  pluck(at);
+}
+/* Easy mode: finger f moved a short step to x, y. Returns whether it is near enough to count. */
+function swipe(f, x, y, d) {
+  const by = l => !!l && l.trail.some(q => Math.hypot(q.x - x, q.y - y) < EASY_NEAR);
+  const over = finishing && by(lines[at]), ready = by(lines[finishing ? at + 1 : at]);   // while one line finishes, a new swipe can already ask for the next
+  if (f.pull && !finishing) { f.pull = false; f.near = 0; f.need = EASY_NEXT; }
+  if (ready && !f.pull && (f.near += d) >= f.need) {
+    f.pull = true;
+    if (finishing) queued = true; else begin();
+  }
+  f.on = false;
+  if (finishing && f.pull) {
+    const line = lines[at], gaps = line.trail.filter(q => !q.on);
+    let best = -1, near = EASY_REACH;
+    gaps.slice(0, Math.ceil(line.trail.length * .3)).forEach((q, i) => { const off = Math.hypot(q.x - x, q.y - y); if (off < near) { near = off; best = i; } });
+    if (best >= 0) { f.on = true; gaps.slice(0, best + 1).forEach(q => { q.on = true; }); }
+    else if (over) line.grow += d / EASY_SWIPE * line.trail.length;
+  }
+  return over || ready;
+}
 function showHand() {
   if (handMove || !lines[at]) return;
   const all = lines[at].trail, first = all.findIndex(q => !q.on), pts = [];   // show the first part still to trace
@@ -740,6 +784,8 @@ function endLine() {
   guide();
   pluck(at + 1, .22);
   if (at >= lines.length) { finished = true; later(finale, 350); }
+  else if (queued) begin();
+  queued = false;
 }
 
 function finale() {
@@ -776,7 +822,8 @@ function perform() {   // the wiggle and the sound; touching the finished pictur
 /* ---------- Fingers: any finger, either direction, along the dotted line ---------- */
 play.addEventListener('pointerdown', e => {
   const crayon = e.target.closest('.crayon');
-  fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, hx: 0, hy: 0, far: 0, steps: [], moved: false, off: 0, crayon: !!crayon });
+  fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, hx: 0, hy: 0, far: 0, steps: [], moved: false, off: 0, crayon: !!crayon,
+    near: 0, need: e.target.closest('button') ? 110 : START, pull: false, on: false });   // a wobbly press on a button isn't a swipe
   if (crayon) pick(crayon.dataset.c);
   if (lines[at]) lines[at].bank = Math.max(0, lines[at].bank);
   sparkle(e.clientX, e.clientY, 4);
@@ -791,12 +838,13 @@ window.addEventListener('pointermove', e => {
   if (Math.hypot(e.clientX - f.sx, e.clientY - f.sy) > 30) f.moved = true;
   let beside = false;
   for (let i = 1; i <= n; i++) {   // a quick finger jumps between readings, so walk the gap in short steps
+    if (mode === 'easy') { beside = swipe(f, f.x + dx * i / n, f.y + dy * i / n, d / n) || beside; continue; }
     const keep = Math.exp(-d / n / 20);   // heading over about the last 20 px, so a wobble doesn't count as a turn
     f.hx = f.hx * keep + dx / d * (1 - keep); f.hy = f.hy * keep + dy / d * (1 - keep);
     const h = Math.hypot(f.hx, f.hy) || 1;
     f.steps.push([f.x + dx * i / n, f.y + dy * i / n, d / n, f.hx / h, f.hy / h]);
   }
-  if (lines[at] && f.far >= lines[at].start) {   // it's a stroke, not a tap: use everything since the finger came down
+  if (mode === 'hard' && lines[at] && f.far >= lines[at].start) {   // it's a stroke, not a tap: use everything since the finger came down
     for (const step of f.steps) if (!finishing && !finished) beside = trace(...step) || beside;
     f.steps = [];
   }
@@ -822,9 +870,15 @@ function frame(now) {
   last = now;
   requestAnimationFrame(frame);
   if (play.hidden) return;
-  if (finishing) {   // traced enough: the gaps close quickly, start to end
+  if (finishing) {   // the gaps close, start to end: traced enough, or easy mode
     const line = lines[at], gaps = line.trail.filter(q => !q.on);
-    gaps.slice(0, Math.ceil(line.trail.length * dt / .6)).forEach(q => {
+    let n = Math.ceil(line.trail.length * dt / .6);
+    if (mode === 'easy') {   // creeps while a finger is pulling it, and finishes quickly once she lifts, so it never gets stuck
+      const pulling = [...fingers.values()].filter(f => f.pull);
+      line.grow += line.trail.length * dt / (queued ? .2 : !pulling.length ? .55 : pulling.some(f => f.on) ? 9 : 2.4);
+      n = Math.floor(line.grow); line.grow -= n;
+    }
+    gaps.slice(0, n).forEach(q => {
       q.on = true;
       if (bits.length < 160) bits.push({ x: q.x, y: q.y, vx: Math.random() * 160 - 80, vy: Math.random() * 160 - 80, g: 0, r: 4 + Math.random() * 7, life: .45, c: '#ffc928' });
     });
@@ -876,9 +930,23 @@ $('crayons').addEventListener('click', e => { const b = e.target.closest('.crayo
 $('home').addEventListener('click', () => {
   if (dragged) return;
   timers.forEach(clearTimeout); timers = [];
-  play.hidden = true; $('menu').hidden = false; finishing = false; stopHand(); fingers.clear();
+  play.hidden = true; $('menu').hidden = false; finishing = false; queued = false; stopHand(); fingers.clear();
 });
+$('again').addEventListener('click', () => { if (!dragged) open(cur); });
 $('next').addEventListener('click', () => { if (!dragged) open((cur + 1) % DRAWINGS.length); });
+
+function setMode(m) {   // both switches, menu and drawing page, show the same choice, and the iPad remembers it
+  mode = m; queued = false;
+  document.querySelectorAll('.mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m));
+  try { localStorage.setItem('magic-sketch-mode', m); } catch (e) {}
+}
+document.querySelectorAll('.mode button').forEach(b => b.addEventListener('click', () => {
+  if (!play.hidden && dragged) return;
+  wakeAudio(); setMode(b.dataset.mode);
+}));
+let saved = null;
+try { saved = localStorage.getItem('magic-sketch-mode'); } catch (e) {}
+setMode(saved === 'easy' ? 'easy' : 'hard');
 
 /* ---------- Keep the iPad from scrolling, zooming or popping up menus ---------- */
 document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
