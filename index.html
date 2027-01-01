@@ -25,7 +25,7 @@ header .mode{grid-column:3;justify-self:end}
 h1{grid-column:2;margin:0;text-align:center;font-size:clamp(32px,6.5vmin,52px);line-height:1.05;font-weight:800}
 #tiles{flex:1;min-height:0;display:grid;gap:2.4vmin;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}
 .tile:last-child{grid-column:span 2}
-@media(orientation:portrait){#tiles{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr))}}
+.tall #tiles{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr))}
 .tile{border-radius:4vmin;overflow:hidden;box-shadow:0 1vmin 0 rgba(43,36,64,.22);transition:transform .12s}
 .tile:active{transform:translateY(.7vmin) scale(.98)}
 .tile svg{width:100%;height:100%;display:block;padding:5%}
@@ -796,7 +796,7 @@ function finale() {
   later(perform, 450);
   if (!calm) for (let i = 0; i < 70; i++) {
     const a = Math.random() * 6.28, v = 200 + Math.random() * 600;
-    bits.push({ x: innerWidth * .44, y: innerHeight * .5, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 200, g: 700, r: 6 + Math.random() * 9, life: 1.6, c: PARTY[i % 7] });
+    bits.push({ x: fx.width * .44, y: fx.height * .5, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 200, g: 700, r: 6 + Math.random() * 9, life: 1.6, c: PARTY[i % 7] });
   }
   later(() => $('next').classList.add('show'), 2200);
 }
@@ -905,11 +905,38 @@ function frame(now) {
   }
 }
 function size() {
-  fx.width = innerWidth; fx.height = innerHeight;
+  fx.width = document.body.clientWidth; fx.height = document.body.clientHeight;
   matrix = pic.getScreenCTM();
   if (lines.length) { stopHand(); measure(); }
 }
-window.addEventListener('resize', size);
+/* ---------- the same size every time ---------- */
+// When an iPad opens a game or is turned, it can go on giving the old shape of the screen for a moment, or lay the page out for the
+// other way round. So the game is cut to the part of the page that really shows, and looked at again until that has settled.
+const keepSize = (box, fitted) => {
+  const seen = window.visualViewport, root = document.documentElement, meta = document.querySelector('meta[name=viewport]'), plain = meta.content;
+  let w = 0, h = 0, looks = [], tries = 0;
+  const look = () => {
+    const W = Math.round(seen ? seen.width : innerWidth), H = Math.round(seen ? seen.height : innerHeight), changed = W !== w || H !== h;
+    if (document.hidden || !W || !H) return;             // in the background the iPad tries on both shapes for its own pictures
+    if (changed) { w = W; h = H; box.style.width = W + 'px'; box.style.height = H + 'px'; root.classList.toggle('tall', H > W); scrollTo(0, 0); }
+    fitted(W, H, changed);
+  };
+  // Still zoomed, or still laid out for the other way round: giving the page size again makes the iPad start over.
+  const reset = () => {
+    if (!seen || document.hidden || tries > 1 || Math.abs(seen.scale - 1) < .02 && Math.abs(root.clientWidth - seen.width) < 3) return;
+    tries++; meta.content = plain + ',minimum-scale=1'; setTimeout(() => { meta.content = plain; settle(); }, 80);
+  };
+  const settle = () => { looks.forEach(clearTimeout); look(); looks = [60, 150, 350, 700, 1500, 3000].map(t => setTimeout(look, t)); looks.push(setTimeout(reset, 900)); };
+  const again = () => { tries = 0; settle(); };
+  if (seen) seen.addEventListener('resize', settle);
+  addEventListener('resize', settle); addEventListener('orientationchange', again); addEventListener('pageshow', again); document.addEventListener('visibilitychange', again);
+  settle();
+};
+// The dotted line is matched to the finger by its place on the screen, so that is worked out again whenever the picture has moved.
+keepSize(document.body, (w, h, changed) => {
+  const m = play.hidden ? null : pic.getScreenCTM();
+  if (changed || m && (!matrix || ['a', 'd', 'e', 'f'].some(k => Math.abs(m[k] - matrix[k]) > .01))) size();
+});
 requestAnimationFrame(frame);
 
 /* ---------- Buttons ---------- */
